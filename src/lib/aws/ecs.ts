@@ -26,10 +26,15 @@ export async function getAWSECSInventory(account: AWSAccount) {
       credentials,
     });
 
-    // List all clusters
-    const clustersData = await client.send(new ListClustersCommand({}));
+    // List all clusters (paginado con nextToken: hasta 100 por página)
+    const clusterArns: string[] = [];
+    let ecsToken: string | undefined;
+    do {
+      const clustersData = await client.send(new ListClustersCommand({ nextToken: ecsToken }));
+      clusterArns.push(...(clustersData.clusterArns || []));
+      ecsToken = clustersData.nextToken;
+    } while (ecsToken);
 
-    const clusterArns = clustersData.clusterArns || [];
     const inventory: any[] = [];
 
     for (const clusterArn of clusterArns) {
@@ -45,7 +50,7 @@ export async function getAWSECSInventory(account: AWSAccount) {
 
       // Add cluster to inventory
       const clusterItem = {
-        uniqueKey: `AWS-${account.id}-ECS-CLUSTER-${cluster.clusterName}`,
+        uniqueKey: `AWS-${account.id}-ECS-CLUSTER-${account.region}-${cluster.clusterName}`,
         provider: "AWS",
         accountName: account.name,
         accountId: account.id,
@@ -66,15 +71,22 @@ export async function getAWSECSInventory(account: AWSAccount) {
         children: [] as any[],
       };
 
-      // Get services in this cluster
-      const servicesData = await client.send(
-        new ListServicesCommand({
-          cluster: clusterArn,
-        }),
-      );
+      // Get services in this cluster (paginado con nextToken)
+      const serviceArns: string[] = [];
+      let svcToken: string | undefined;
+      do {
+        const servicesData = await client.send(
+          new ListServicesCommand({
+            cluster: clusterArn,
+            nextToken: svcToken,
+          }),
+        );
+        serviceArns.push(...(servicesData.serviceArns || []));
+        svcToken = servicesData.nextToken;
+      } while (svcToken);
 
       // Process each service
-      for (const serviceArn of servicesData.serviceArns || []) {
+      for (const serviceArn of serviceArns) {
         const serviceData = await client.send(
           new DescribeServicesCommand({
             cluster: clusterArn,
@@ -85,23 +97,30 @@ export async function getAWSECSInventory(account: AWSAccount) {
         const service = serviceData.services?.[0];
         if (!service) continue;
 
-        // Get running tasks for this service
-        const tasksData = await client.send(
-          new ListTasksCommand({
-            cluster: clusterArn,
-            serviceName: service.serviceName,
-            desiredStatus: "RUNNING",
-          }),
-        );
+        // Get running tasks for this service (paginado con nextToken)
+        const taskArns: string[] = [];
+        let taskToken: string | undefined;
+        do {
+          const tasksData = await client.send(
+            new ListTasksCommand({
+              cluster: clusterArn,
+              serviceName: service.serviceName,
+              desiredStatus: "RUNNING",
+              nextToken: taskToken,
+            }),
+          );
+          taskArns.push(...(tasksData.taskArns || []));
+          taskToken = tasksData.nextToken;
+        } while (taskToken);
 
         const tasks: any[] = [];
 
         // Get task details if there are running tasks
-        if (tasksData.taskArns && tasksData.taskArns.length > 0) {
+        if (taskArns.length > 0) {
           const tasksDetailsData = await client.send(
             new DescribeTasksCommand({
               cluster: clusterArn,
-              tasks: tasksData.taskArns,
+              tasks: taskArns,
             }),
           );
 
@@ -134,7 +153,7 @@ export async function getAWSECSInventory(account: AWSAccount) {
         }
 
         const serviceItem = {
-          uniqueKey: `AWS-${account.id}-ECS-SERVICE-${service.serviceName}`,
+          uniqueKey: `AWS-${account.id}-ECS-SERVICE-${account.region}-${service.serviceName}`,
           provider: "AWS",
           accountName: account.name,
           accountId: account.id,

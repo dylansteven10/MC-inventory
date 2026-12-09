@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Calendar, ChevronDown, ChevronUp, Database, Download,
   FileSpreadsheet, History, Loader2, Mail, RefreshCw, Search, Send,
-  Server, Settings2, BookOpen, CheckCircle2, XCircle, AlertTriangle,
+  Server, Settings2, BookOpen, CheckCircle2, XCircle, Network,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import ScrollToTop from "@/components/ui/ScrollToTop";
@@ -26,7 +26,7 @@ function providerLabel(p: string): string {
   return p === "AWS" ? "AWS" : p === "HUAWEI CLOUD" ? "Huawei Cloud" : p;
 }
 function serviceLabel(s: string): string {
-  const m: Record<string, string> = { EC2: "EC2 (AWS)", ECS: "ECS (Huawei)", Log: "Logs", RDS: "RDS", DocumentDB: "DocumentDB", DDS: "DDS" };
+  const m: Record<string, string> = { EC2: "EC2 (AWS)", ECS: "ECS (Huawei)", Log: "Logs", RDS: "RDS", DocumentDB: "DocumentDB", DDS: "DDS", FortiGate: "FortiGate", pfSense: "pfSense" };
   return m[s] || s;
 }
 function formatSize(bytes: number): string {
@@ -46,14 +46,19 @@ function bogotaDateStr(daysAgo: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-type TabType = "server" | "rds" | "log";
-type SortField = "provider" | "accountName" | "service" | "instanceName" | "backupDate" | "status" | "sizeBytes" | "engine";
-type Stats = { totalAllServers: number; excludedServers: number; totalInstances: number; totalRecords: number; completed: number; completedInstances: number; failed: number; noBackup: number; effectiveness: number };
+type TabType = "server" | "rds" | "log" | "networking";
+type SortField = "provider" | "accountName" | "service" | "instanceName" | "resourceId" | "backupDate" | "status" | "sizeBytes" | "engine";
+type Stats = {
+  totalAllServers: number; excludedServers: number; totalInstances: number;
+  daysInRange: number; expectedBackups: number; totalRecords: number;
+  completed: number; completedInstances: number; noBackup: number; effectiveness: number;
+};
 
 const TAB_META: Record<TabType, { label: string; icon: any; color: string; bgColor: string }> = {
   server: { label: "Servidores", icon: Server, color: "text-violet-600", bgColor: "bg-violet-500/10 border-violet-500/30" },
   rds: { label: "Bases de datos", icon: Database, color: "text-cyan-600", bgColor: "bg-cyan-500/10 border-cyan-500/30" },
   log: { label: "Logs transaccionales", icon: History, color: "text-amber-600", bgColor: "bg-amber-500/10 border-amber-500/30" },
+  networking: { label: "Networking", icon: Network, color: "text-sky-600", bgColor: "bg-sky-500/10 border-sky-500/30" },
 };
 
 const COLUMNS: { key: string; label: string; field: SortField; w: number }[] = [
@@ -61,6 +66,7 @@ const COLUMNS: { key: string; label: string; field: SortField; w: number }[] = [
   { key: "accountName", label: "Cuenta", field: "accountName", w: 140 },
   { key: "service", label: "Servicio", field: "service", w: 80 },
   { key: "instanceName", label: "Instancia", field: "instanceName", w: 200 },
+  { key: "resourceId", label: "ID Instancia", field: "resourceId", w: 150 },
   { key: "engine", label: "Motor", field: "engine", w: 100 },
   { key: "backupDate", label: "Fecha", field: "backupDate", w: 80 },
   { key: "status", label: "Estado", field: "status", w: 90 },
@@ -99,7 +105,7 @@ export default function BitacoraPage() {
 
   const [colVis, setColVis] = useState<Record<string, boolean>>({
     provider: true, accountName: true, service: true, instanceName: true,
-    engine: true, backupDate: true, status: true, sizeBytes: true,
+    resourceId: true, engine: true, backupDate: true, status: true, sizeBytes: true,
   });
   const [showColSettings, setShowColSettings] = useState(false);
 
@@ -238,7 +244,7 @@ export default function BitacoraPage() {
     setSendingEmail(true);
     try {
       const params = new URLSearchParams();
-      params.set("pageSize", "50000");
+      params.set("export", "1"); // sin paginación: TODAS las filas (incluye Huawei)
       params.set("backupType", tab);
       if (dateFrom) params.set("dateFrom", parseDate(dateFrom));
       if (dateTo) params.set("dateTo", parseDate(dateTo));
@@ -265,7 +271,7 @@ export default function BitacoraPage() {
       const emailRes = await fetch("/api/bitacora/send", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ records: emailRecords, tab, tabLabel, dateFrom, dateTo, filename: `bitacora-${tab}-${ts}.xlsx` }),
+        body: JSON.stringify({ records: emailRecords, tab, tabLabel, dateFrom, dateTo, filename: `bitacora-${tab}-${ts}.xlsx`, stats }),
       });
       const emailData = await emailRes.json();
       if (emailData.success) {
@@ -295,8 +301,7 @@ export default function BitacoraPage() {
     setExporting(true);
     try {
       const params = new URLSearchParams();
-      params.set("page", "1");
-      params.set("pageSize", "50000");
+      params.set("export", "1"); // sin paginación: TODAS las filas (incluye Huawei)
       params.set("backupType", tab);
       if (debouncedSearch) params.set("search", debouncedSearch);
       if (providerFilter) params.set("provider", providerFilter);
@@ -352,6 +357,10 @@ export default function BitacoraPage() {
 
   const selectCls = "h-8 px-2 rounded-md border border-[var(--border)] bg-[var(--bg-card)] text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)]";
 
+  // Sustantivo de las tarjetas de estadísticas según la pestaña
+  const tabNoun = tab === "server" ? "servidores" : tab === "rds" ? "bases de datos" : tab === "networking" ? "equipos" : "fuentes";
+  const tabNounCap = tab === "server" ? "Servidores" : tab === "rds" ? "Bases de datos" : tab === "networking" ? "Equipos" : "Fuentes";
+
   // Service options based on tab and provider
   const serviceOptions = useMemo(() => {
     const base = tab === "server" ? [{ name: "EC2", provider: "AWS" }, { name: "ECS", provider: "HUAWEI CLOUD" }]
@@ -387,7 +396,7 @@ export default function BitacoraPage() {
         </div>
 
         {/* ── Tab selector ── */}
-        <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
           {(Object.keys(TAB_META) as TabType[]).map((t) => {
             const meta = TAB_META[t];
             const Icon = meta.icon;
@@ -404,7 +413,7 @@ export default function BitacoraPage() {
                     </p>
                   )}
                 </div>
-                {active && <div className={`absolute right-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ${t === "server" ? "bg-violet-500" : t === "rds" ? "bg-cyan-500" : "bg-amber-500"}`} />}
+                {active && <div className={`absolute right-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full ${t === "server" ? "bg-violet-500" : t === "rds" ? "bg-cyan-500" : t === "networking" ? "bg-sky-500" : "bg-amber-500"}`} />}
               </button>
             );
           })}
@@ -412,9 +421,9 @@ export default function BitacoraPage() {
 
         {/* Stats cards */}
         {stats && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-5">
             <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-3">
-              <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider">Total servidores</p>
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider">Total {tabNoun}</p>
               <p className="text-xl font-bold text-[var(--text-primary)] mt-1">{stats.totalAllServers}</p>
             </div>
             <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-3">
@@ -426,16 +435,13 @@ export default function BitacoraPage() {
               <p className="text-xl font-bold text-[var(--text-primary)] mt-1">{stats.totalInstances}</p>
             </div>
             <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-3">
-              <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider">Total backups</p>
-              <p className="text-xl font-bold text-[var(--text-primary)] mt-1">{stats.totalRecords.toLocaleString()}</p>
+              <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-wider">Backups esperados</p>
+              <p className="text-xl font-bold text-[var(--text-primary)] mt-1">{stats.expectedBackups.toLocaleString()}</p>
+              <p className="text-[9px] text-[var(--text-secondary)] mt-0.5">{stats.totalInstances} × {stats.daysInRange} días</p>
             </div>
             <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-3">
-              <p className="text-[10px] text-emerald-600 uppercase tracking-wider flex items-center gap-1"><CheckCircle2 size={10} /> Con backup</p>
+              <p className="text-[10px] text-emerald-600 uppercase tracking-wider flex items-center gap-1"><CheckCircle2 size={10} /> {tabNounCap} con backup</p>
               <p className="text-xl font-bold text-emerald-600 mt-1">{stats.completedInstances.toLocaleString()}</p>
-            </div>
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-3">
-              <p className="text-[10px] text-orange-600 uppercase tracking-wider flex items-center gap-1"><AlertTriangle size={10} /> Fallidos</p>
-              <p className="text-xl font-bold text-orange-600 mt-1">{stats.failed.toLocaleString()}</p>
             </div>
             <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-card)] p-3">
               <p className="text-[10px] text-red-600 uppercase tracking-wider flex items-center gap-1"><XCircle size={10} /> Sin backup</p>
@@ -567,6 +573,11 @@ export default function BitacoraPage() {
                       {colVis.accountName && <td className="px-3 py-2 text-[var(--text-primary)] whitespace-nowrap">{r.accountName}</td>}
                       {colVis.service && <td className="px-3 py-2 text-[var(--text-primary)] whitespace-nowrap">{serviceLabel(r.service)}</td>}
                       {colVis.instanceName && <td className="px-3 py-2 text-[var(--text-primary)] font-medium">{r.instanceName}</td>}
+                      {colVis.resourceId && (
+                        <td className="px-3 py-2 text-[var(--text-secondary)] whitespace-nowrap font-mono max-w-[180px] truncate" title={r.resourceId || ""}>
+                          {r.resourceId || "—"}
+                        </td>
+                      )}
                       {colVis.engine && <td className="px-3 py-2 text-[var(--text-secondary)] whitespace-nowrap">{r.engine || ""}</td>}
                       {colVis.backupDate && <td className="px-3 py-2 text-[var(--text-primary)] whitespace-nowrap font-mono">{fmtDate(r.backupDate)}</td>}
                       {colVis.status && <td className="px-3 py-2 whitespace-nowrap"><StatusBadge status={r.status} /></td>}

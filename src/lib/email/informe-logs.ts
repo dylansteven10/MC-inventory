@@ -2,13 +2,18 @@ import { queryAudit } from "@/lib/db/pool";
 import {
   accountKey,
   getExpectedLogServers,
+  getInventoryItems,
+  getLogServerRenames,
   getTwoDaysAgoBogota,
+  isServerItem,
+  recordLogServerRenames,
   type Coverage,
   type DayWindow,
+  type ExpectedLogServer,
+  type LogServerRename,
 } from "./compliance";
-
-const UX_LOGO_SRC =
-  "https://i0.wp.com/ux.technology/wp-content/uploads/2023/08/Logo-UX-Technology.png?fit=150%2C80&ssl=1";
+import { resolveRenames } from "./rename-match";
+import { brandHead, brandHeader, brandFooter } from "./brand";
 
 export type LogServerDetail = {
   serverName: string;
@@ -18,6 +23,16 @@ export type LogServerDetail = {
   status: string;
   folderExists: boolean;
   coverage: Coverage;
+  /** Nombre nuevo cuando coverage === "RENAMED". */
+  renamedTo?: string;
+};
+
+export type RecentRename = {
+  provider: string;
+  accountName: string;
+  oldName: string;
+  newName: string;
+  detectedAt: string | null;
 };
 
 export type LogDateDetail = {
@@ -39,6 +54,7 @@ export type LogsAccountDetail = {
   serversTracked: number;
   serversOk: number;
   serversMissing: number;
+  serversRenamed: number;
   coveragePct: number;
   datesCovered: number;
   totalBytes: number;
@@ -53,6 +69,7 @@ export type LogsProviderReport = {
   accounts: LogsAccountDetail[];
   completedTotal: number;
   missingTotal: number;
+  renamedTotal: number;
   successRate: number;
   failureRate: number;
 };
@@ -63,6 +80,7 @@ export type LogsInformeData = {
   day: DayWindow;
   aws: LogsProviderReport;
   huawei: LogsProviderReport;
+  recentRenames: RecentRename[];
   globalSummary: {
     totalEntries: number;
     totalBytes: number;
@@ -70,6 +88,7 @@ export type LogsInformeData = {
     missingPct: number;
     expectedServers: number;
     coveredServers: number;
+    renamedServers: number;
     missingServers: number;
   };
 };
@@ -183,6 +202,40 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
     }
   }
 
+  // Historial de apariciones por servidor (señal temporal del renombre:
+  // la carpeta con el nombre nuevo apareció alrededor de cuando desapareció
+  // la carpeta con el nombre viejo).
+  const seenMap = new Map<string, { firstSeen: string | null; lastSeen: string | null }>();
+  try {
+    const seenRes = await queryAudit<{ provider: string; account_id: string; server_name: string; first_seen: string | null; last_seen: string | null }>(
+      `SELECT provider, account_id, LOWER(server_name) AS server_name, MIN(backup_date)::text AS first_seen, MAX(backup_date)::text AS last_seen
+       FROM log_backups WHERE server_name <> '(sin carpetas)'
+       GROUP BY provider, account_id, LOWER(server_name)`,
+    );
+    for (const r of seenRes.rows) {
+      seenMap.set(`${r.provider}||${r.account_id}||${r.server_name}`, { firstSeen: r.first_seen, lastSeen: r.last_seen });
+    }
+  } catch {
+    // Sin historial: la señal temporal no filtra candidatos.
+  }
+
+  // Inventario actual: si el nombre viejo sigue existiendo como servidor,
+  // la carpeta faltante es un backup realmente faltante (no un renombre).
+  const inventoryServerKeys = new Set<string>();
+  try {
+    const items = await getInventoryItems();
+    for (const item of items) {
+      if (!isServerItem(item)) continue;
+      const name = (item.name || "").trim().toLowerCase();
+      if (name) inventoryServerKeys.add(`${item.provider}||${item.accountId}||${name}`);
+    }
+  } catch {
+    // Sin inventario: no se bloquea la detección.
+  }
+
+  // Renombres detectados en esta corrida (se persisten al final).
+  const detectedRenames: LogServerRename[] = [];
+
   async function buildProviderReport(provider: "AWS" | "HUAWEI CLOUD"): Promise<LogsProviderReport> {
     const providerEntries = [...byAccount.values()].filter((a) => a.provider === provider);
 
@@ -197,22 +250,15 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
       const servers: LogServerDetail[] = [];
       let ok = 0;
       let missing = 0;
+      let renamedCount = 0;
       let bytes = 0;
       let region = rows[0]?.region || "";
+      const unmatched: Array<{ exp: ExpectedLogServer; rec: (typeof rows)[number] | undefined }> = [];
 
       for (const exp of acc.expected) {
         const rec = byServer.get(exp.serverName.toLowerCase());
         if (!rec || !rec.folder_exists || !OK.has((rec.status || "").toUpperCase()) || Number(rec.size_bytes || 0) <= 0) {
-          servers.push({
-            serverName: exp.serverName,
-            bucketName: exp.bucketName || rec?.bucket_name || "",
-            region: region,
-            sizeBytes: rec ? Number(rec.size_bytes || 0) : 0,
-            status: rec ? rec.status : "SIN BACKUP",
-            folderExists: !!rec?.folder_exists,
-            coverage: "MISSING",
-          });
-          missing++;
+          unmatched.push({ exp, rec });
           continue;
         }
         servers.push({
@@ -226,6 +272,61 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
         });
         ok++;
         bytes += Number(rec.size_bytes || 0);
+      }
+
+      // Servidores esperados sin carpeta ese día: puede ser un backup
+      // faltante real… o un RENOMBRE (la carpeta existe bajo un nombre
+      // nuevo). El match exacto ya falló; se intenta fuzzy por palabras
+      // clave compartidas, con señal temporal + inventario como guardas.
+      if (unmatched.length > 0) {
+        const accountPrefix = `${acc.provider}||${acc.accountId}||`;
+        const candidates = [...byServer.values()].map((r) => ({
+          name: r.server_name,
+          firstSeen: seenMap.get(`${accountPrefix}${r.server_name.toLowerCase()}`)?.firstSeen ?? null,
+        }));
+        const targets = unmatched
+          .filter(({ exp }) => !inventoryServerKeys.has(`${accountPrefix}${exp.serverName.toLowerCase()}`))
+          .map(({ exp }) => ({
+            name: exp.serverName,
+            lastSeen: seenMap.get(`${accountPrefix}${exp.serverName.toLowerCase()}`)?.lastSeen ?? null,
+          }));
+        const resolved = resolveRenames(targets, candidates);
+
+        for (const { exp, rec } of unmatched) {
+          const newName = resolved.get(exp.serverName);
+          const newRec = newName ? byServer.get(newName.toLowerCase()) : undefined;
+          if (newName && newRec) {
+            servers.push({
+              serverName: exp.serverName,
+              bucketName: newRec.bucket_name || exp.bucketName || "",
+              region: region,
+              sizeBytes: Number(newRec.size_bytes || 0),
+              status: "RENOMBRADO",
+              folderExists: true,
+              coverage: "RENAMED",
+              renamedTo: newName,
+            });
+            renamedCount++;
+            detectedRenames.push({
+              provider: acc.provider,
+              accountId: acc.accountId,
+              accountName: acc.accountName,
+              oldName: exp.serverName,
+              newName,
+            });
+            continue;
+          }
+          servers.push({
+            serverName: exp.serverName,
+            bucketName: exp.bucketName || rec?.bucket_name || "",
+            region: region,
+            sizeBytes: rec ? Number(rec.size_bytes || 0) : 0,
+            status: rec ? rec.status : "SIN BACKUP",
+            folderExists: !!rec?.folder_exists,
+            coverage: "MISSING",
+          });
+          missing++;
+        }
       }
 
       const seen = new Set(acc.expected.map((e) => e.serverName.toLowerCase()));
@@ -245,7 +346,7 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
       }
 
       servers.sort((a, b) => {
-        const rank = (c: Coverage) => (c === "MISSING" ? 0 : c === "FAILED" ? 1 : 2);
+        const rank = (c: Coverage) => (c === "MISSING" ? 0 : c === "FAILED" ? 1 : c === "RENAMED" ? 2 : 3);
         return rank(a.coverage) - rank(b.coverage) || a.serverName.localeCompare(b.serverName);
       });
 
@@ -263,7 +364,8 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
         serversTracked: totalServers,
         serversOk: ok,
         serversMissing: missing,
-        coveragePct: totalServers ? Math.round((ok / totalServers) * 100) : 0,
+        serversRenamed: renamedCount,
+        coveragePct: totalServers ? Math.round(((ok + renamedCount) / totalServers) * 100) : 0,
         datesCovered: rows.length > 0 ? 1 : 0,
         totalBytes: bytes,
         lastDate: rows.length > 0 ? target.ymd : null,
@@ -283,7 +385,10 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
     const totalEntries = accounts.reduce((a, c) => a + c.totalEntries, 0);
     const completedTotal = accounts.reduce((a, c) => a + c.completedEntries, 0);
     const missingTotal = accounts.reduce((a, c) => a + c.missingEntries, 0);
+    const renamedTotal = accounts.reduce((a, c) => a + c.serversRenamed, 0);
     const totalBytes = accounts.reduce((a, c) => a + c.totalBytes, 0);
+    const trackedTotal = accounts.reduce((a, c) => a + c.serversTracked, 0);
+    const coveredTotal = accounts.reduce((a, c) => a + c.serversOk, 0) + renamedTotal;
 
     return {
       provider: provider === "AWS" ? "AWS" : "Huawei Cloud",
@@ -292,18 +397,43 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
       accounts,
       completedTotal,
       missingTotal,
-      successRate: accounts.reduce((a, c) => a + c.serversTracked, 0) ? Math.round((accounts.reduce((a, c) => a + c.serversOk, 0) / accounts.reduce((a, c) => a + c.serversTracked, 0)) * 100) : 0,
-      failureRate: accounts.reduce((a, c) => a + c.serversTracked, 0) ? Math.round((accounts.reduce((a, c) => a + c.serversMissing, 0) / accounts.reduce((a, c) => a + c.serversTracked, 0)) * 100) : 0,
+      renamedTotal,
+      successRate: trackedTotal ? Math.round((coveredTotal / trackedTotal) * 100) : 0,
+      failureRate: trackedTotal ? Math.round((accounts.reduce((a, c) => a + c.serversMissing, 0) / trackedTotal) * 100) : 0,
     };
   }
 
   const aws = await buildProviderReport("AWS");
   const huawei = await buildProviderReport("HUAWEI CLOUD");
 
+  // Persistir renombres detectados para que el roster espere el nombre
+  // nuevo en adelante (idempotente; falla silencioso si no hay tabla).
+  if (detectedRenames.length > 0) {
+    await recordLogServerRenames(detectedRenames);
+  }
+
+  // Renombres recientes (últimos 30 días) para el callout del informe.
+  const renamesCutoff = now.getTime() - 30 * 24 * 60 * 60 * 1000;
+  let recentRenames: RecentRename[] = [];
+  try {
+    recentRenames = (await getLogServerRenames())
+      .filter((r) => !r.detectedAt || new Date(r.detectedAt).getTime() >= renamesCutoff)
+      .map((r) => ({
+        provider: r.provider,
+        accountName: r.accountName,
+        oldName: r.oldName,
+        newName: r.newName,
+        detectedAt: r.detectedAt ?? null,
+      }));
+  } catch {
+    recentRenames = [];
+  }
+
   const expectedServers =
     aws.accounts.reduce((a, c) => a + c.serversTracked, 0) + huawei.accounts.reduce((a, c) => a + c.serversTracked, 0);
+  const renamedServers = aws.renamedTotal + huawei.renamedTotal;
   const coveredServers =
-    aws.accounts.reduce((a, c) => a + c.serversOk, 0) + huawei.accounts.reduce((a, c) => a + c.serversOk, 0);
+    aws.accounts.reduce((a, c) => a + c.serversOk, 0) + huawei.accounts.reduce((a, c) => a + c.serversOk, 0) + renamedServers;
   const globalTotal = aws.totalEntries + huawei.totalEntries;
   const globalOk = aws.completedTotal + huawei.completedTotal;
   const globalMissing = aws.missingTotal + huawei.missingTotal;
@@ -315,6 +445,7 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
     day: target,
     aws,
     huawei,
+    recentRenames,
     globalSummary: {
       totalEntries: globalTotal,
       totalBytes: globalBytes,
@@ -322,15 +453,14 @@ export async function generateLogsInformeData(day?: DayWindow): Promise<LogsInfo
       missingPct: expectedServers ? Math.round((Math.max(0, expectedServers - coveredServers) / expectedServers) * 100) : 0,
       expectedServers,
       coveredServers,
+      renamedServers,
       missingServers: Math.max(0, expectedServers - coveredServers),
     },
   };
 }
 
 function providerGradient(provider: string): string {
-  return provider === "AWS"
-    ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)"
-    : "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)";
+  return provider === "AWS" ? "#561EEA" : "#E152AE";
 }
 
 function renderProviderSection(report: LogsProviderReport): string {
@@ -344,65 +474,79 @@ function renderProviderSection(report: LogsProviderReport): string {
         .map((s) => {
           const missing = s.coverage === "MISSING";
           const failed = s.coverage === "FAILED";
-          const sc = missing || failed ? "#ef4444" : "#10b981";
-          const sb = missing || failed ? "#fef2f2" : "#f0fdf4";
-          const label = missing ? "SIN BACKUP" : failed ? s.status : "COMPLETED";
-          return `<tr style="${missing ? "background:#fef2f2;" : ""}">
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:13px;font-weight:500;color:#1f2937;">${esc(s.serverName)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;">${esc(s.bucketName)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;">${esc(s.region)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;"><span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600;color:${sc};background:${sb};${missing ? "border:1px solid #ef4444;" : ""}">${label}</span></td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;text-align:right;white-space:nowrap;">${formatBytes(s.sizeBytes)}</td>
+          const renamed = s.coverage === "RENAMED";
+          const sc = missing || failed ? "#D93025" : renamed ? "#B45309" : "#1E8E3E";
+          const sb = missing || failed ? "#FCEBEA" : renamed ? "#FEF3D9" : "#E8F5EE";
+          const label = missing ? "SIN BACKUP" : renamed ? "RENOMBRADO" : failed ? s.status : "COMPLETED";
+          return `<tr style="${missing ? "background:#FCEBEA;" : renamed ? "background:#FEFAEB;" : ""}">
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:13px;font-weight:500;color:#12023C;">${esc(s.serverName)}${renamed && s.renamedTo ? `<div style="font-size:11px;font-weight:400;color:#6B6B8D;margin-top:2px;">→ ${esc(s.renamedTo)}</div>` : ""}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;">${esc(s.bucketName)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;">${esc(s.region)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;"><span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600;color:${sc};background:${sb};${missing ? "border:1px solid #D93025;" : renamed ? "border:1px solid #F9AB00;" : ""}">${label}</span></td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;text-align:right;white-space:nowrap;">${formatBytes(s.sizeBytes)}</td>
           </tr>`;
         })
         .join("");
       const missingBanner = acc.serversMissing > 0
-        ? `<p style="font-size:12px;font-weight:600;color:#ef4444;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 12px;margin:0 0 12px;">⚠ ${acc.serversMissing} servidor(es) SIN BACKUP de logs en esta cuenta</p>`
+        ? `<p style="font-size:12px;font-weight:600;color:#D93025;background:#FCEBEA;border:1px solid #F0B8B3;border-radius:6px;padding:8px 12px;margin:0 0 12px;">⚠ ${acc.serversMissing} servidor(es) SIN BACKUP de logs en esta cuenta</p>`
+        : "";
+      const renamedBanner = acc.serversRenamed > 0
+        ? `<p style="font-size:12px;font-weight:600;color:#9C6215;background:#FEF3D9;border:1px solid #F9AB00;border-radius:6px;padding:8px 12px;margin:0 0 12px;">↻ ${acc.serversRenamed} servidor(es) RENOMBRADO(S): el backup existe bajo el nombre nuevo (ver detalle)</p>`
+        : "";
+      const hasRenamed = acc.serversRenamed > 0;
+      const cardWidth = hasRenamed ? "20%" : "25%";
+      const renamedCard = hasRenamed
+        ? `<td width="20%" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Renombrados</div>
+              <div style="font-size:20px;font-weight:700;color:#B45309;margin-top:2px;">${acc.serversRenamed}</div>
+            </td>`
         : "";
 
       return `
       <div style="margin-bottom:24px;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:12px;">
           <tr>
-            <td style="font-size:15px;font-weight:600;color:#1f2937;">${esc(acc.accountName)}</td>
-            <td align="right" style="font-size:12px;color:#9ca3af;">${esc(acc.accountId)} · ${esc(acc.region)}</td>
+            <td style="font-size:15px;font-weight:600;color:#12023C;">${esc(acc.accountName)}</td>
+            <td align="right" style="font-size:12px;color:#6B6B8D;">${esc(acc.accountId)} · ${esc(acc.region)}</td>
           </tr>
         </table>
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:16px;">
           <tr>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-radius:6px 0 0 6px;border-right:1px solid #e5e7eb;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Servidores</div>
-              <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${acc.serversTracked}</div>
+            <td width="${cardWidth}" style="padding:10px 12px;background:#F4F2FA;border-radius:6px 0 0 6px;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Servidores</div>
+              <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${acc.serversTracked}</div>
             </td>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Completos</div>
-              <div style="font-size:20px;font-weight:700;color:#10b981;margin-top:2px;">${acc.serversOk}</div>
+            <td width="${cardWidth}" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Completos</div>
+              <div style="font-size:20px;font-weight:700;color:#1E8E3E;margin-top:2px;">${acc.serversOk}</div>
             </td>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Sin backup</div>
-              <div style="font-size:20px;font-weight:700;color:#ef4444;margin-top:2px;">${acc.serversMissing}</div>
+            ${renamedCard}
+            <td width="${cardWidth}" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Sin backup</div>
+              <div style="font-size:20px;font-weight:700;color:#D93025;margin-top:2px;">${acc.serversMissing}</div>
             </td>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-radius:0 6px 6px 0;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Cobertura</div>
-              <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${acc.coveragePct}%</div>
+            <td width="${cardWidth}" style="padding:10px 12px;background:#F4F2FA;border-radius:0 6px 6px 0;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Cobertura</div>
+              <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${acc.coveragePct}%</div>
             </td>
           </tr>
         </table>
         ${missingBanner}
+        ${renamedBanner}
         ${serverRows ? `
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #E0DDED;border-radius:8px;overflow:hidden;">
           <thead>
-            <tr style="background:#f9fafb;">
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Servidor</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Bucket</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Región</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Estado</th>
-              <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Tamaño</th>
+            <tr style="background:#561EEA;">
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Servidor</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Bucket</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Región</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Estado</th>
+              <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Tamaño</th>
             </tr>
           </thead>
           <tbody>${serverRows}</tbody>
         </table>
-        ` : `<p style="font-size:13px;color:#9ca3af;margin:0;">Sin registros.</p>`}
+        ` : `<p style="font-size:13px;color:#6B6B8D;margin:0;">Sin registros.</p>`}
       </div>`;
     })
     .join("");
@@ -422,7 +566,7 @@ function renderProviderSection(report: LogsProviderReport): string {
         </tr>
       </table>
     </div>
-    <div style="padding:20px;background:#ffffff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+    <div style="padding:20px;background:#ffffff;border:1px solid #E0DDED;border-top:none;border-radius:0 0 10px 10px;">
       ${accountSections}
     </div>
   </div>`;
@@ -434,27 +578,37 @@ export function generateLogsEmailHtml(data: LogsInformeData): string {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informe diario de backups de logs transaccionales — ${esc(dateLabel)}</title>
+${brandHead(`Informe diario de backups de logs transaccionales — ${esc(dateLabel)}`)}
 </head>
-<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+<body style="margin:0;padding:0;background:#F4F2FA;font-family:'Montserrat','Segoe UI',Arial,sans-serif;">
 <center style="width:100%;padding:24px 0;">
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:960px;width:100%;margin:0 auto;">
 
+  ${brandHeader("Informe diario de backups de logs transaccionales", esc(dateLabel))}
+
   <tr>
-    <td bgcolor="#0f172a" style="background:#0f172a;padding:24px 32px;border-radius:12px 12px 0 0;">
+    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
+      <div style="font-size:16px;font-weight:600;color:#12023C;margin-bottom:6px;">Resumen ejecutivo — día anterior</div>
+      <div style="font-size:12px;color:#6B6B8D;margin-bottom:16px;">Cobertura: ${globalSummary.coveredServers}/${globalSummary.expectedServers} servidores con logs (${globalSummary.coveragePct}%)</div>
+      ${globalSummary.missingServers > 0 ? `<div style="font-size:13px;font-weight:700;color:#ffffff;background:#D93025;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚠ ${globalSummary.missingServers} SERVIDOR(ES) SIN BACKUP DE LOGS — revisar detalle en rojo</div>` : `<div style="font-size:13px;font-weight:600;color:#1E8E3E;background:#E8F5EE;border:1px solid #A3D9B4;border-radius:8px;padding:12px 16px;margin-bottom:16px;">✓ Todos los servidores tienen backup de logs del día anterior</div>`}
+      ${globalSummary.renamedServers > 0 ? `<div style="font-size:13px;font-weight:600;color:#9C6215;background:#FEF3D9;border:1px solid #F9AB00;border-radius:8px;padding:12px 16px;margin-bottom:16px;">↻ ${globalSummary.renamedServers} servidor(es) RENOMBRADO(S): el backup existe bajo el nombre nuevo — no son backups faltantes</div>` : ""}
       <table cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
-          <td style="vertical-align:middle;width:1%;white-space:nowrap;padding-right:16px;">
-            <img src="${UX_LOGO_SRC}" alt="UX Technology" width="120" height="70" style="display:block;border-radius:10px;">
+          <td width="25%" style="padding:12px 14px;background:#F4F2FA;border-radius:8px 0 0 8px;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Registros</div>
+            <div style="font-size:24px;font-weight:700;color:#12023C;margin-top:4px;">${globalSummary.totalEntries}</div>
           </td>
-          <td style="vertical-align:middle;">
-            <div style="font-size:24px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">MC Inventory</div>
-            <div style="font-size:14px;color:#cbd5e1;margin-top:3px;">Informe diario de backups de logs transaccionales</div>
+          <td width="25%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Volumen total</div>
+            <div style="font-size:24px;font-weight:700;color:#12023C;margin-top:4px;">${formatBytes(globalSummary.totalBytes)}</div>
           </td>
-          <td align="right" style="vertical-align:middle;white-space:nowrap;">
-            <div style="font-size:13px;color:#94a3b8;">${esc(dateLabel)}</div>
+          <td width="25%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Completitud</div>
+            <div style="font-size:24px;font-weight:700;color:#1E8E3E;margin-top:4px;">${globalSummary.coveragePct}%</div>
+          </td>
+          <td width="25%" style="padding:12px 14px;background:#F4F2FA;border-radius:0 8px 8px 0;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Faltantes</div>
+            <div style="font-size:24px;font-weight:700;color:#D93025;margin-top:4px;">${globalSummary.missingPct}%</div>
           </td>
         </tr>
       </table>
@@ -462,46 +616,28 @@ export function generateLogsEmailHtml(data: LogsInformeData): string {
   </tr>
 
   <tr>
-    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
-      <div style="font-size:16px;font-weight:600;color:#1f2937;margin-bottom:6px;">Resumen ejecutivo — día anterior</div>
-      <div style="font-size:12px;color:#6b7280;margin-bottom:16px;">Cobertura: ${globalSummary.coveredServers}/${globalSummary.expectedServers} servidores con logs (${globalSummary.coveragePct}%)</div>
-      ${globalSummary.missingServers > 0 ? `<div style="font-size:13px;font-weight:700;color:#ffffff;background:#ef4444;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚠ ${globalSummary.missingServers} SERVIDOR(ES) SIN BACKUP DE LOGS — revisar detalle en rojo</div>` : `<div style="font-size:13px;font-weight:600;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;margin-bottom:16px;">✓ Todos los servidores tienen backup de logs del día anterior</div>`}
-      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-        <tr>
-          <td width="25%" style="padding:12px 14px;background:#f9fafb;border-radius:8px 0 0 8px;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Registros</div>
-            <div style="font-size:24px;font-weight:700;color:#1f2937;margin-top:4px;">${globalSummary.totalEntries}</div>
-          </td>
-          <td width="25%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Volumen total</div>
-            <div style="font-size:24px;font-weight:700;color:#1f2937;margin-top:4px;">${formatBytes(globalSummary.totalBytes)}</div>
-          </td>
-          <td width="25%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Completitud</div>
-            <div style="font-size:24px;font-weight:700;color:#10b981;margin-top:4px;">${globalSummary.coveragePct}%</div>
-          </td>
-          <td width="25%" style="padding:12px 14px;background:#f9fafb;border-radius:0 8px 8px 0;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Faltantes</div>
-            <div style="font-size:24px;font-weight:700;color:#ef4444;margin-top:4px;">${globalSummary.missingPct}%</div>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-
-  <tr>
-    <td style="background:#ffffff;padding:0 32px 24px;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
+    <td style="background:#ffffff;padding:0 32px 24px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
       ${renderProviderSection(aws)}
       ${renderProviderSection(huawei)}
     </td>
   </tr>
 
+  ${data.recentRenames.length > 0 ? `
   <tr>
-    <td bgcolor="#1e293b" style="background:#1e293b;padding:20px 32px;border-radius:0 0 12px 12px;text-align:center;">
-      <div style="font-size:13px;color:#94a3b8;">UX Technology · MC Inventory</div>
-      <div style="font-size:11px;color:#64748b;margin-top:4px;">Informe generado automáticamente · ${esc(dateLabel)}</div>
+    <td style="background:#ffffff;padding:0 32px 24px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
+      <div style="background:#FDF0DE;border:1px solid #E9AF78;border-radius:8px;padding:12px 16px;">
+        <div style="font-size:13px;font-weight:700;color:#12023C;margin-bottom:8px;">↻ Renombres de servidores detectados (últimos 30 días)</div>
+        ${data.recentRenames
+          .map(
+            (r) =>
+              `<div style="font-size:12px;font-weight:500;color:#12023C;padding:3px 0;">${esc(r.oldName)} <span style="color:#E152AE;">→</span> ${esc(r.newName)} <span style="font-weight:400;color:#6B6B8D;">· ${esc(r.accountName)}${r.detectedAt ? ` · detectado ${formatBogota(r.detectedAt)}` : ""}</span></div>`,
+          )
+          .join("")}
+      </div>
     </td>
-  </tr>
+  </tr>` : ""}
+
+  ${brandFooter(esc(dateLabel))}
 
 </table>
 </center>
@@ -522,6 +658,9 @@ export function generateLogsEmailText(data: LogsInformeData): string {
   lines.push(`Cobertura: ${globalSummary.coveragePct}%`);
   lines.push(`Faltantes: ${globalSummary.missingPct}%`);
   lines.push(`Cobertura: ${globalSummary.coveredServers}/${globalSummary.expectedServers} servidores (${globalSummary.coveragePct}%)`);
+  if (globalSummary.renamedServers > 0) {
+    lines.push(`Renombrados: ${globalSummary.renamedServers} (el backup existe bajo el nombre nuevo)`);
+  }
   if (globalSummary.missingServers > 0) {
     lines.push(`!!! ${globalSummary.missingServers} SERVIDOR(ES) SIN BACKUP DE LOGS !!!`);
   }
@@ -533,12 +672,16 @@ export function generateLogsEmailText(data: LogsInformeData): string {
     lines.push("");
     for (const acc of report.accounts) {
       lines.push(`-- ${acc.accountName} (${acc.accountId}) — ${acc.region} --`);
-      lines.push(`  Servidores: ${acc.serversTracked} | Completos: ${acc.serversOk} | Sin backup: ${acc.serversMissing} | Cobertura: ${acc.coveragePct}%`);
+      lines.push(`  Servidores: ${acc.serversTracked} | Completos: ${acc.serversOk}${acc.serversRenamed > 0 ? ` | Renombrados: ${acc.serversRenamed}` : ""} | Sin backup: ${acc.serversMissing} | Cobertura: ${acc.coveragePct}%`);
       lines.push("");
       for (const d of acc.dates) {
         lines.push(`  Fecha ${d.backupDate}: ${d.serversOk}/${d.serversTotal} servidores`);
         for (const s of d.servers) {
-          const flag = s.coverage === "MISSING" ? "[SIN BACKUP] " : s.coverage === "FAILED" ? "[FALLIDO] " : "";
+          const flag =
+            s.coverage === "MISSING" ? "[SIN BACKUP] "
+            : s.coverage === "FAILED" ? "[FALLIDO] "
+            : s.coverage === "RENAMED" ? `[RENOMBRADO→${s.renamedTo || "?"}] `
+            : "";
           lines.push(`    ${flag}${s.serverName} | ${s.bucketName || "—"} | ${s.region} | ${s.status} | ${formatBytes(s.sizeBytes)}`);
         }
       }
@@ -548,6 +691,14 @@ export function generateLogsEmailText(data: LogsInformeData): string {
 
   renderProvider(aws);
   renderProvider(huawei);
+
+  if (data.recentRenames.length > 0) {
+    lines.push("=== RENOMBRES DE SERVIDORES DETECTADOS (ÚLTIMOS 30 DÍAS) ===");
+    for (const r of data.recentRenames) {
+      lines.push(`  ${r.oldName} → ${r.newName} · ${r.accountName}${r.detectedAt ? ` · detectado ${formatBogota(r.detectedAt)}` : ""}`);
+    }
+    lines.push("");
+  }
 
   lines.push("—");
   lines.push("UX Technology · MC Inventory");
@@ -565,17 +716,20 @@ export function filterLogsInformeData(data: LogsInformeData, provider: "AWS" | "
     accounts: [],
     completedTotal: 0,
     missingTotal: 0,
+    renamedTotal: 0,
     successRate: 0,
     failureRate: 0,
   };
   const aws = provider === "AWS" ? keep : empty;
   const huawei = provider === "HUAWEI CLOUD" ? keep : empty;
-  const covered = keep.accounts.reduce((a, c) => a + c.serversOk, 0);
+  const renamed = keep.accounts.reduce((a, c) => a + c.serversRenamed, 0);
+  const covered = keep.accounts.reduce((a, c) => a + c.serversOk, 0) + renamed;
   const expectedCount = keep.accounts.reduce((a, c) => a + c.serversTracked, 0);
   return {
     ...data,
     aws,
     huawei,
+    recentRenames: data.recentRenames.filter((r) => (provider === "AWS" ? r.provider === "AWS" : r.provider !== "AWS")),
     globalSummary: {
       totalEntries: keep.totalEntries,
       totalBytes: keep.totalBytes,
@@ -583,6 +737,7 @@ export function filterLogsInformeData(data: LogsInformeData, provider: "AWS" | "
       missingPct: expectedCount ? Math.round((Math.max(0, expectedCount - covered) / expectedCount) * 100) : 0,
       expectedServers: expectedCount,
       coveredServers: covered,
+      renamedServers: renamed,
       missingServers: Math.max(0, expectedCount - covered),
     },
   };

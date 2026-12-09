@@ -26,19 +26,27 @@ export async function getAWSDocumentDBInventory(account: AWSAccount) {
     const inventory: any[] = [];
 
     // Describe DocumentDB Clusters (Instance-less cluster level)
+    // DescribeDBClusters pagina (Marker): recorrer todas las páginas.
     try {
-      const clustersData = await client.send(
-        new DescribeDBClustersCommand({
-          Filters: [
-            {
-              Name: "engine",
-              Values: ["docdb"],
-            },
-          ],
-        }),
-      );
+      const docdbClusters: any[] = [];
+      let docdbClusterMarker: string | undefined;
+      do {
+        const clustersData = await client.send(
+          new DescribeDBClustersCommand({
+            Filters: [
+              {
+                Name: "engine",
+                Values: ["docdb"],
+              },
+            ],
+            Marker: docdbClusterMarker,
+          }),
+        );
+        docdbClusters.push(...(clustersData.DBClusters || []));
+        docdbClusterMarker = clustersData.Marker;
+      } while (docdbClusterMarker);
 
-      for (const cluster of clustersData.DBClusters || []) {
+      for (const cluster of docdbClusters) {
         let tags: Record<string, string> = {};
 
         if (ENABLE_TAGS && cluster.DBClusterArn) {
@@ -99,19 +107,27 @@ export async function getAWSDocumentDBInventory(account: AWSAccount) {
     }
 
     // Describe DocumentDB Instances
+    // DescribeDBInstances pagina (Marker): recorrer todas las páginas.
     try {
-      const instancesData = await client.send(
-        new DescribeDBInstancesCommand({
-          Filters: [
-            {
-              Name: "engine",
-              Values: ["docdb"],
-            },
-          ],
-        }),
-      );
+      const docdbInstances: any[] = [];
+      let docdbInstanceMarker: string | undefined;
+      do {
+        const instancesData = await client.send(
+          new DescribeDBInstancesCommand({
+            Filters: [
+              {
+                Name: "engine",
+                Values: ["docdb"],
+              },
+            ],
+            Marker: docdbInstanceMarker,
+          }),
+        );
+        docdbInstances.push(...(instancesData.DBInstances || []));
+        docdbInstanceMarker = instancesData.Marker;
+      } while (docdbInstanceMarker);
 
-      for (const instance of instancesData.DBInstances || []) {
+      for (const instance of docdbInstances) {
         let tags: Record<string, string> = {};
 
         if (ENABLE_TAGS && instance.DBInstanceArn) {

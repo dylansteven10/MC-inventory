@@ -4,6 +4,8 @@ import {
   DescribeReplicationGroupsCommand,
   DescribeCacheSubnetGroupsCommand,
   ListTagsForResourceCommand,
+  CacheCluster,
+  ReplicationGroup,
 } from "@aws-sdk/client-elasticache";
 
 import { formatAwsTags } from "./tags";
@@ -24,12 +26,18 @@ export async function getAWSElastiCacheInventory(account: AWSAccount) {
 
     const inventory: any[] = [];
 
-    // Describe Cache Clusters
-    const clustersData = await client.send(
-      new DescribeCacheClustersCommand({}),
-    );
+    // Describe Cache Clusters (paginado con Marker: hasta 100 por página)
+    const cacheClusters: CacheCluster[] = [];
+    let ecMarker: string | undefined;
+    do {
+      const clustersData = await client.send(
+        new DescribeCacheClustersCommand({ Marker: ecMarker }),
+      );
+      cacheClusters.push(...(clustersData.CacheClusters || []));
+      ecMarker = clustersData.Marker;
+    } while (ecMarker);
 
-    for (const cluster of clustersData.CacheClusters || []) {
+    for (const cluster of cacheClusters) {
       let tags: Record<string, string> = {};
 
       try {
@@ -97,12 +105,18 @@ export async function getAWSElastiCacheInventory(account: AWSAccount) {
       });
     }
 
-    // Describe Replication Groups
-    const replicationData = await client.send(
-      new DescribeReplicationGroupsCommand({}),
-    );
+    // Describe Replication Groups (paginado con Marker)
+    const replicationGroups: ReplicationGroup[] = [];
+    let rgMarker: string | undefined;
+    do {
+      const replicationData = await client.send(
+        new DescribeReplicationGroupsCommand({ Marker: rgMarker }),
+      );
+      replicationGroups.push(...(replicationData.ReplicationGroups || []));
+      rgMarker = replicationData.Marker;
+    } while (rgMarker);
 
-    for (const replication of replicationData.ReplicationGroups || []) {
+    for (const replication of replicationGroups) {
       const replicationDetails = replication as any;
       let tags: Record<string, string> = {};
 

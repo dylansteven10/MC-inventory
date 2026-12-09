@@ -24,6 +24,10 @@ type CommandTarget = {
   accountName?: string;
   name?: string;
   osType?: OsType;
+  // Región de la instancia (p. ej. us-west-2 en cuentas multi-región). Si no
+  // viene, se usa la región global — SSM es regional: enviar el comando a la
+  // región equivocada siempre falla aunque el agente esté Online.
+  region?: string;
 };
 
 type CommandResult = {
@@ -184,6 +188,7 @@ function safeTarget(target: CommandTarget) {
     instanceId: target.instanceId,
     accountId: target.accountId,
     osType: target.osType,
+    region: target.region || region,
   };
 }
 
@@ -194,14 +199,17 @@ function parseTarget(value: unknown): CommandTarget | null {
   const accountId = typeof candidate.accountId === "string" ? candidate.accountId.trim() : "";
   const osType = candidate.osType === "linux" || candidate.osType === "windows" ? candidate.osType : undefined;
   const safeIdentifier = /^[A-Za-z0-9_.:/-]{1,128}$/;
+  const safeRegion = /^[a-z]{2}(-[a-z]+)+-\d+$/;
 
   if (!safeIdentifier.test(instanceId) || !safeIdentifier.test(accountId)) return null;
+  const rawRegion = typeof candidate.region === "string" ? candidate.region.trim() : "";
   return {
     instanceId,
     accountId,
     accountName: typeof candidate.accountName === "string" ? candidate.accountName.slice(0, 256) : undefined,
     name: typeof candidate.name === "string" ? candidate.name.slice(0, 256) : undefined,
     osType,
+    region: safeRegion.test(rawRegion) ? rawRegion : undefined,
   };
 }
 
@@ -210,7 +218,7 @@ async function runOnTarget(target: CommandTarget, command: string, osType: OsTyp
 
   try {
     const ssm = new SSMClient({
-      region,
+      region: target.region || region,
       credentials: getCredentials(target.accountId),
     });
 

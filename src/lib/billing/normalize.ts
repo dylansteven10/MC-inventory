@@ -3,15 +3,11 @@ import {
   BillingTagMap
 } from "@/types/billing";
 
-const GOVERNANCE_TAGS = [
-
-  "Cliente",
-  "Proyecto",
-  "Environment",
-  "Owner",
-  "CostCenter"
-
-];
+/*
+  Normaliza los tags del resumen preservando las keys reales que trae
+  CE (los tags activados para cost allocation: "proyecto", "cliente").
+  La UI construye las facetas dinámicamente a partir de estas keys.
+*/
 
 function normalizeTags(
   tags?: BillingTagMap
@@ -20,15 +16,19 @@ function normalizeTags(
   const normalized:
     BillingTagMap = {};
 
-  for (const tagKey of GOVERNANCE_TAGS) {
+  for (
+    const [tagKey, rawValue] of
+      Object.entries(tags || {})
+  ) {
 
     const value =
-      tags?.[tagKey];
+      typeof rawValue === "string"
+        ? rawValue.trim()
+        : "";
 
     normalized[tagKey] =
 
-      value &&
-      value.trim() !== ""
+      value !== ""
 
         ? value
 

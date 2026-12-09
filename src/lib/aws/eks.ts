@@ -22,12 +22,18 @@ export async function getAWSEKSInventory(account: AWSAccount) {
       credentials,
     });
 
-    // List all clusters
-    const clustersData = await client.send(new ListClustersCommand({}));
+    // List all clusters (paginado con nextToken)
+    const clusterNames: string[] = [];
+    let eksToken: string | undefined;
+    do {
+      const clustersData = await client.send(new ListClustersCommand({ nextToken: eksToken }));
+      clusterNames.push(...(clustersData.clusters || []));
+      eksToken = clustersData.nextToken;
+    } while (eksToken);
 
     const inventory: any[] = [];
 
-    for (const clusterName of clustersData.clusters || []) {
+    for (const clusterName of clusterNames) {
       try {
         // Get cluster details
         const clusterData = await client.send(
@@ -39,17 +45,24 @@ export async function getAWSEKSInventory(account: AWSAccount) {
         const cluster = clusterData.cluster;
         if (!cluster) continue;
 
-        // Get node groups
-        const nodegroupsData = await client.send(
-          new ListNodegroupsCommand({
-            clusterName: clusterName,
-          }),
-        );
+        // Get node groups (paginado con nextToken)
+        const nodegroupNames: string[] = [];
+        let ngToken: string | undefined;
+        do {
+          const nodegroupsData = await client.send(
+            new ListNodegroupsCommand({
+              clusterName: clusterName,
+              nextToken: ngToken,
+            }),
+          );
+          nodegroupNames.push(...(nodegroupsData.nodegroups || []));
+          ngToken = nodegroupsData.nextToken;
+        } while (ngToken);
 
         // Build node groups as children
         const children: any[] = [];
 
-        for (const nodegroupName of nodegroupsData.nodegroups || []) {
+        for (const nodegroupName of nodegroupNames) {
           try {
             const nodegroupData = await client.send(
               new DescribeNodegroupCommand({
@@ -144,7 +157,7 @@ export async function getAWSEKSInventory(account: AWSAccount) {
             kubernetesNetworkConfig: cluster.kubernetesNetworkConfig,
             storageConfig: cluster.storageConfig,
             tags: cluster.tags,
-            nodegroups: nodegroupsData.nodegroups?.length || 0,
+            nodegroups: nodegroupNames.length || 0,
           },
         });
       } catch (err) {

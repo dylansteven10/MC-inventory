@@ -17,10 +17,10 @@ type Props = {
 export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onToggleDetalle, cuentasAbiertas, onToggleCuenta }: Props) {
   const currentReport = activeTab === "aws" ? data.aws : data.huawei;
 
-  // Per-provider stats: only count expected instances (isExpected !== false)
+  // Per-provider stats: counters include every DB in the plan (cluster members included)
   const providerTotal = currentReport.accounts.reduce((a, c) => a + c.instanceCount, 0);
-  const providerOk = currentReport.accounts.reduce((a, c) => a + c.instances.filter((i: any) => i.isExpected !== false && i.coverage === "OK").length, 0);
-  const providerFailed = currentReport.accounts.reduce((a, c) => a + c.instances.filter((i: any) => i.isExpected !== false && (i.coverage === "FAILED" || i.coverage === "MISSING")).length, 0);
+  const providerOk = currentReport.accounts.reduce((a, c) => a + c.successfulSnapshots, 0);
+  const providerFailed = currentReport.accounts.reduce((a, c) => a + c.missingInstances, 0);
   const providerCobertura = providerTotal ? Math.round((providerOk / providerTotal) * 100) : 0;
 
   return (
@@ -42,7 +42,7 @@ export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onTo
           <MetricCard label="En plan de backup" value={data.globalSummary.expectedDatabases} icon={<Database size={16} />} color="#06b6d4" />
           <MetricCard label="Con backup" value={data.globalSummary.coveredDatabases} icon={<CheckCircle2 size={16} />} color="#10b981" />
           <MetricCard label="Sin backup" value={data.globalSummary.missingDatabases} icon={<XCircle size={16} />} color="#ef4444" />
-          <MetricCard label="Cobertura" value={`${data.globalSummary.coveragePct}%`} icon={<CheckCircle2 size={16} />} color="#10b981" />
+          <MetricCard label={`Exitosos / En plan (${data.globalSummary.coveragePct}%)`} value={`${data.globalSummary.coveredDatabases} / ${data.globalSummary.expectedDatabases}`} icon={<CheckCircle2 size={16} />} color="#10b981" />
         </div>
         {data.globalSummary.excludedDatabases > 0 && (
           <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs">
@@ -79,6 +79,42 @@ export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onTo
       </div>
 
       <div className="page-section" style={{ animationDelay: "0.1s" }}>
+        {data.obsDatabases && data.obsDatabases.length > 0 && (
+          <div className="mb-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]/60 backdrop-blur-xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[var(--border)] flex items-center justify-between">
+              <p className="text-sm font-semibold">Bases de datos con backup en OBS</p>
+              <p className="text-[11px] text-[var(--text-secondary)]">BDs respaldadas a bucket OBS · no están en el inventario · fuera de los conteos de cumplimiento</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead className="bg-[var(--bg-hover)]/60 border-b border-[var(--border)]">
+                  <tr>
+                    {["Nombre", "Snapshot", "Estado", "Fecha", "Tamaño"].map((h) => (
+                      <th key={h} className="px-3 py-2 text-left text-[10px] uppercase tracking-wider text-[var(--text-secondary)] whitespace-nowrap">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.obsDatabases.map((o) => (
+                    <tr key={o.resourceId} className={`border-b border-[var(--border)]/50 ${o.coverage !== "OK" ? "bg-red-500/[0.06]" : ""}`}>
+                      <td className="px-3 py-2 text-xs font-medium">{o.name}</td>
+                      <td className="px-3 py-2 text-[11px] font-mono text-[var(--text-secondary)]">{o.snapshotId || "—"}</td>
+                      <td className="px-3 py-2">
+                        {o.coverage === "MISSING" ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] border font-bold bg-red-500/15 text-red-300 border-red-500/30">SIN BACKUP</span>
+                        ) : (
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] border font-medium whitespace-nowrap ${statusPillClasses(o.status || "")}`}>{o.status || "—"}</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap">{formatBogota(o.lastSnapshot)}</td>
+                      <td className="px-3 py-2 text-xs whitespace-nowrap tabular-nums">{o.sizeBytes !== null && o.sizeBytes > 0 ? formatBytes(o.sizeBytes) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]/60 backdrop-blur-xl overflow-hidden">
           <div className="flex border-b border-[var(--border)]">
             <button
@@ -111,7 +147,7 @@ export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onTo
                     { label: "Total bases de datos", value: providerTotal, color: activeTab === "aws" ? "#f59e0b" : "#ef4444" },
                     { label: "Con backup", value: providerOk, color: "#10b981" },
                     { label: "Sin backup", value: providerFailed, color: "#ef4444" },
-                    { label: "Cobertura", value: `${providerCobertura}%`, color: "#10b981" },
+                    { label: `Exitosos / En plan (${providerCobertura}%)`, value: `${providerOk} / ${providerTotal}`, color: "#10b981" },
                   ].map((m) => (
                     <div key={m.label} className="rounded-xl border border-[var(--border)] bg-[var(--bg-hover)]/30 p-3">
                       <p className="text-[10px] tracking-widest uppercase font-semibold text-[var(--text-secondary)]">{m.label}</p>
@@ -130,15 +166,15 @@ export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onTo
                     <table className="w-full">
                       <thead className="bg-[var(--bg-hover)]/60 border-b border-[var(--border)]">
                         <tr>
-                          {["Cuenta", "Región", "Motores", "Total BD", "Con backup", "Sin backup", "Cobertura", "Último snapshot"].map((h) => (
+                          {["Cuenta", "Región", "Motores", "Total BD", "Con backup", "Sin backup", "Exitosos / En plan", "Último snapshot"].map((h) => (
                             <th key={h} className="px-3 py-3 text-left text-[11px] uppercase tracking-wider text-[var(--text-secondary)] whitespace-nowrap">{h}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {currentReport.accounts.map((a) => {
-                          const accOk = a.instances.filter((i: any) => i.isExpected !== false && i.coverage === "OK").length;
-                          const accFail = a.instances.filter((i: any) => i.isExpected !== false && (i.coverage === "FAILED" || i.coverage === "MISSING")).length;
+                          const accOk = a.successfulSnapshots;
+                          const accFail = a.missingInstances;
                           const accCob = a.instanceCount ? Math.round((accOk / a.instanceCount) * 100) : 0;
                           return (
                             <tr key={a.accountId} className="border-b border-[var(--border)] hover:bg-[var(--bg-hover)]/40 transition">
@@ -153,7 +189,7 @@ export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onTo
                                 <span className={`text-sm font-bold ${accFail > 0 ? "text-red-400" : "text-[var(--text-secondary)]"}`}>{accFail}</span>
                               </td>
                               <td className="px-3 py-3 text-center">
-                                <span className={`text-sm font-semibold ${accCob >= 80 ? "text-emerald-400" : accCob >= 50 ? "text-amber-400" : "text-red-400"}`}>{accCob}%</span>
+                                <span className={`text-sm font-semibold ${accCob >= 80 ? "text-emerald-400" : accCob >= 50 ? "text-amber-400" : "text-red-400"}`}>{accOk}/{a.instanceCount}</span>
                               </td>
                               <td className="px-3 py-3 text-xs text-[var(--text-secondary)] whitespace-nowrap">{formatBogota(a.lastSnapshot)}</td>
                             </tr>
@@ -166,8 +202,8 @@ export default function RdsReport({ data, activeTab, onTab, detalleAbierto, onTo
 
                 {currentReport.accounts.map((a) => {
                   const abierta = cuentasAbiertas.has(a.accountId);
-                  const accOk = a.instances.filter((i: any) => i.isExpected !== false && i.coverage === "OK").length;
-                  const accFail = a.instances.filter((i: any) => i.isExpected !== false && (i.coverage === "FAILED" || i.coverage === "MISSING")).length;
+                  const accOk = a.successfulSnapshots;
+                  const accFail = a.missingInstances;
                   return (
                     <Collapsible
                       key={a.accountId}

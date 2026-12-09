@@ -6,14 +6,16 @@ import {
   DescribeListenersCommand,
   DescribeTargetGroupsCommand,
   DescribeTargetHealthCommand,
-  DescribeTagsCommand
+  DescribeTagsCommand,
+  LoadBalancer
 
 } from "@aws-sdk/client-elastic-load-balancing-v2";
 
 import {
 
   EC2Client,
-  DescribeSecurityGroupsCommand
+  DescribeSecurityGroupsCommand,
+  SecurityGroup
 
 } from "@aws-sdk/client-ec2";
 
@@ -65,17 +67,41 @@ export async function getAWSELBInventory(
   /* SECURITY GROUP MAP */
   /* ───────────────────────────── */
 
-  const sgData =
-    await ec2Client.send(
+  // DescribeSecurityGroups pagina: recorrer todas las páginas.
 
-      new DescribeSecurityGroupsCommand({})
+  const sgGroups: SecurityGroup[] = [];
+
+  let elbSgNextToken:
+    string | undefined;
+
+  do {
+
+    const sgData =
+      await ec2Client.send(
+
+        new DescribeSecurityGroupsCommand({
+
+          NextToken: elbSgNextToken
+
+        })
+
+      );
+
+    sgGroups.push(
+
+      ...(sgData.SecurityGroups || [])
 
     );
+
+    elbSgNextToken =
+      sgData.NextToken;
+
+  } while (elbSgNextToken);
 
   const sgMap =
     new Map();
 
-  for (const sg of (sgData.SecurityGroups || [])) {
+  for (const sg of sgGroups) {
 
     sgMap.set(
 
@@ -149,15 +175,36 @@ export async function getAWSELBInventory(
   /* LOAD BALANCERS */
   /* ───────────────────────────── */
 
-  const data =
-    await client.send(
+  // DescribeLoadBalancers pagina (Marker/NextMarker): recorrer todas las páginas.
 
-      new DescribeLoadBalancersCommand({})
+  const loadBalancers: LoadBalancer[] = [];
+
+  let lbMarker:
+    string | undefined;
+
+  do {
+
+    const data =
+      await client.send(
+
+        new DescribeLoadBalancersCommand({
+
+          Marker: lbMarker
+
+        })
+
+      );
+
+    loadBalancers.push(
+
+      ...(data.LoadBalancers || [])
 
     );
 
-  const loadBalancers =
-    data.LoadBalancers || [];
+    lbMarker =
+      data.NextMarker;
+
+  } while (lbMarker);
 
   return await Promise.all(
 
@@ -343,7 +390,7 @@ export async function getAWSELBInventory(
       return {
 
         uniqueKey:
-          `AWS-${account.id}-ELB-${name}`,
+          `AWS-${account.id}-ELB-${account.region}-${name}`,
 
         provider:
           "AWS",

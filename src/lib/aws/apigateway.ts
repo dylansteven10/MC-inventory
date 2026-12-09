@@ -25,10 +25,26 @@ export async function getAWSAPIGatewayInventory(account: AWSAccount) {
 
     const inventory: any[] = [];
 
-    // Get REST APIs
-    const restApisData = await client.send(new GetRestApisCommand({}));
+    // Get usage plans (paginado con position; una sola vez por cuenta —
+    // antes se pedía dentro del loop de cada API)
+    const usagePlans: any[] = [];
+    let plansPosition: string | undefined;
+    do {
+      const usagePlansData = await client.send(new GetUsagePlansCommand({ position: plansPosition }));
+      usagePlans.push(...(usagePlansData.items || []));
+      plansPosition = usagePlansData.position;
+    } while (plansPosition);
 
-    for (const api of restApisData.items || []) {
+    // Get REST APIs (paginado con position: hasta 500 por página)
+    const restApis: any[] = [];
+    let apisPosition: string | undefined;
+    do {
+      const restApisData = await client.send(new GetRestApisCommand({ position: apisPosition }));
+      restApis.push(...(restApisData.items || []));
+      apisPosition = restApisData.position;
+    } while (apisPosition);
+
+    for (const api of restApis) {
       try {
         // Get stages
         const stagesData = await client.send(
@@ -37,15 +53,19 @@ export async function getAWSAPIGatewayInventory(account: AWSAccount) {
           }),
         );
 
-        // Get resources
-        const resourcesData = await client.send(
-          new GetResourcesCommand({
-            restApiId: api.id,
-          }),
-        );
-
-        // Get usage plans
-        const usagePlansData = await client.send(new GetUsagePlansCommand({}));
+        // Get resources (paginado con position)
+        const apiResources: any[] = [];
+        let resPosition: string | undefined;
+        do {
+          const resourcesData = await client.send(
+            new GetResourcesCommand({
+              restApiId: api.id,
+              position: resPosition,
+            }),
+          );
+          apiResources.push(...(resourcesData.items || []));
+          resPosition = resourcesData.position;
+        } while (resPosition);
 
         inventory.push({
           uniqueKey: `AWS-${account.id}-APIGATEWAY-${api.id}`,
@@ -78,14 +98,14 @@ export async function getAWSAPIGatewayInventory(account: AWSAccount) {
               description: s.description,
             })),
             resources: {
-              total: resourcesData.items?.length || 0,
-              items: resourcesData.items?.map((r) => ({
+              total: apiResources.length || 0,
+              items: apiResources.map((r) => ({
                 id: r.id,
                 path: r.path,
                 methods: Object.keys(r.resourceMethods || {}),
               })),
             },
-            usagePlans: usagePlansData.items?.length || 0,
+            usagePlans: usagePlans.length || 0,
           },
         });
       } catch (err) {
@@ -93,11 +113,17 @@ export async function getAWSAPIGatewayInventory(account: AWSAccount) {
       }
     }
 
-    // Get API Keys
+    // Get API Keys (paginado con position)
     try {
-      const apiKeysData = await client.send(new GetApiKeysCommand({}));
+      const apiKeys: any[] = [];
+      let keysPosition: string | undefined;
+      do {
+        const apiKeysData = await client.send(new GetApiKeysCommand({ position: keysPosition }));
+        apiKeys.push(...(apiKeysData.items || []));
+        keysPosition = apiKeysData.position;
+      } while (keysPosition);
 
-      for (const key of apiKeysData.items || []) {
+      for (const key of apiKeys) {
         const keyDetails = key as any;
         inventory.push({
           uniqueKey: `AWS-${account.id}-APIGATEWAY-KEY-${key.id}`,

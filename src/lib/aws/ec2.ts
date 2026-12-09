@@ -3,7 +3,8 @@ import {
   EC2Client,
 
   DescribeInstancesCommand,
-  DescribeSecurityGroupsCommand
+  DescribeSecurityGroupsCommand,
+  SecurityGroup
 
 } from "@aws-sdk/client-ec2";
 
@@ -62,17 +63,43 @@ export async function getAWSEC2Inventory(
   /* SECURITY GROUPS */
   /* ───────────────────────────── */
 
-  const sgData =
-    await ec2Client.send(
+  // DescribeSecurityGroups también pagina: recorrer todas las páginas.
 
-      new DescribeSecurityGroupsCommand({})
+  const sgGroups:
+    SecurityGroup[] =
+    [];
+
+  let sgNextToken:
+    string | undefined;
+
+  do {
+
+    const sgPage =
+      await ec2Client.send(
+
+        new DescribeSecurityGroupsCommand({
+
+          NextToken: sgNextToken
+
+        })
+
+      );
+
+    sgGroups.push(
+
+      ...(sgPage.SecurityGroups || [])
 
     );
+
+    sgNextToken =
+      sgPage.NextToken;
+
+  } while (sgNextToken);
 
   const sgMap =
     new Map();
 
-  for (const sg of (sgData.SecurityGroups || [])) {
+  for (const sg of sgGroups) {
 
     sgMap.set(
 
@@ -146,38 +173,71 @@ export async function getAWSEC2Inventory(
   /* SSM MANAGED INSTANCES */
   /* ───────────────────────────── */
 
-  const ssmData =
-    await ssmClient.send(
-
-      new DescribeInstanceInformationCommand({})
-
-    );
+  // DescribeInstanceInformation devuelve ~10 instancias por página: sin
+  // recorrer el NextToken solo la primera página quedaba como "SSM
+  // administrado" y el resto desaparecía del módulo de Comandos aunque el
+  // agente funcionara (bug reportado 3 dic 2026: siga-antioquia listaba
+  // 10 de 22 instancias SSM Online — jboss-1 y jboss-3 no aparecían).
 
   const managedInstances =
-    new Set(
+    new Set<string>();
 
-      (ssmData.InstanceInformationList || []).map(
+  let ssmNextToken:
+    string | undefined;
 
-        (i) => i.InstanceId
+  do {
 
-      )
+    const ssmData =
+      await ssmClient.send(
 
-    );
+        new DescribeInstanceInformationCommand({
+
+          NextToken: ssmNextToken
+
+        })
+
+      );
+
+    for (const info of (ssmData.InstanceInformationList || [])) {
+
+      if (info.InstanceId) {
+
+        managedInstances.add(info.InstanceId);
+
+      }
+
+    }
+
+    ssmNextToken =
+      ssmData.NextToken;
+
+  } while (ssmNextToken);
 
   /* ───────────────────────────── */
   /* EC2 */
   /* ───────────────────────────── */
 
-  const data =
-    await ec2Client.send(
-
-      new DescribeInstancesCommand({})
-
-    );
-
   const inventory: any[] = [];
 
-  data.Reservations?.forEach((reservation) => {
+  // DescribeInstances también pagina: recorrer todas las páginas.
+
+  let ec2NextToken:
+    string | undefined;
+
+  do {
+
+    const data =
+      await ec2Client.send(
+
+        new DescribeInstancesCommand({
+
+          NextToken: ec2NextToken
+
+        })
+
+      );
+
+    data.Reservations?.forEach((reservation) => {
 
     reservation.Instances?.forEach((instance) => {
 
@@ -271,7 +331,12 @@ export async function getAWSEC2Inventory(
 
     });
 
-  });
+    });
+
+    ec2NextToken =
+      data.NextToken;
+
+  } while (ec2NextToken);
 
   return inventory;
 

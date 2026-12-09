@@ -3,6 +3,7 @@ import { requireApiSession } from "@/lib/auth/server";
 import { generateInformeData, generateEmailHtml, filterInformeData } from "@/lib/email/informe";
 import { generateRdsInformeData, generateRdsEmailHtml, filterRdsInformeData } from "@/lib/email/informe-rds";
 import { generateLogsInformeData, generateLogsEmailHtml, filterLogsInformeData } from "@/lib/email/informe-logs";
+import { generateNetworkingInformeData, generateNetworkingEmailHtml } from "@/lib/email/informe-networking";
 
 export async function GET(request: Request) {
   const guard = await requireApiSession("inventory:view", request);
@@ -21,6 +22,9 @@ export async function GET(request: Request) {
     const full = await generateLogsInformeData();
     const data = provider === "AWS" || provider === "HUAWEI CLOUD" ? filterLogsInformeData(full, provider) : full;
     html = generateLogsEmailHtml(data);
+  } else if (reportType === "networking") {
+    const data = await generateNetworkingInformeData();
+    html = generateNetworkingEmailHtml(data);
   } else {
     const full = await generateInformeData();
     const data = provider === "AWS" || provider === "HUAWEI CLOUD" ? filterInformeData(full, provider) : full;

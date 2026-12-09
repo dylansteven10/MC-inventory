@@ -10,16 +10,24 @@ import {
 } from "@/types/billing";
 
 import {
-  getAWSAccounts
+  getUniqueAWSAccounts
 } from "@/lib/aws/accounts";
+
+import {
+  classifyAWSAccounts
+} from "@/lib/billing/explorer";
+
+/*
+  Tags consultados para el resumen: solo los activados para cost allocation
+  (verificado empíricamente en las 36 cuentas). "Environment"/"Owner"/
+  "CostCenter" no están activados → CE siempre devuelve "Sin tag" y cada
+  uno cuesta una consulta extra por cuenta.
+*/
 
 const TAG_KEYS = [
 
-  "Cliente",
-  "Proyecto",
-  "Environment",
-  "Owner",
-  "CostCenter"
+  "proyecto",
+  "cliente"
 
 ];
 
@@ -66,13 +74,44 @@ Promise<BillingItem[]> {
 
   try {
 
-    const accounts =
-      getAWSAccounts();
+    /*
+      Consolidated billing: el payer (p. ej. mtxcore-master-aws) ve en su CE
+      los costos de TODAS las cuentas vinculadas. Consultarlo sin filtro junto
+      con los miembros duplicaría todo el gasto de la organización, así que
+      al payer se le aplica un Filter por su propia LINKED_ACCOUNT (verificado:
+      devuelve exactamente su gasto propio) y los miembros se consultan normal
+      (su vista ya es solo la suya).
+    */
+    const classification =
+      await classifyAWSAccounts();
+
+    const accounts = [
+      ...classification.members,
+      ...classification.standalone,
+      ...classification.payers
+    ];
 
     const consolidated:
       Record<string, BillingItem> = {};
 
     for (const account of accounts) {
+
+      const isPayer =
+        classification.payers.some(
+          (p) => p.id === account.id
+        );
+
+      const linkedFilter =
+        isPayer
+          ? {
+              Dimensions: {
+                Key: "LINKED_ACCOUNT" as const,
+                Values: [
+                  account.id
+                ]
+              }
+            }
+          : undefined;
 
       const client =
         new CostExplorerClient({
@@ -141,6 +180,9 @@ Promise<BillingItem[]> {
             Metrics: [
               "UnblendedCost"
             ],
+
+            Filter:
+              linkedFilter,
 
             GroupBy: [
 
@@ -246,6 +288,17 @@ Promise<BillingItem[]> {
         const tagKey of TAG_KEYS
       ) {
 
+        /*
+          key de fila → valor de tag → costo acumulado
+          (para elegir el valor dominante, no el último)
+        */
+
+        const tagCosts =
+          new Map<
+            string,
+            Map<string, number>
+          >();
+
         const tagResponse =
           await client.send(
 
@@ -271,6 +324,9 @@ Promise<BillingItem[]> {
               Metrics: [
                 "UnblendedCost"
               ],
+
+              Filter:
+                linkedFilter,
 
               GroupBy: [
 
@@ -317,6 +373,13 @@ Promise<BillingItem[]> {
                 rawTag
               );
 
+            const tagCost =
+              Number(
+                group.Metrics
+                  ?.UnblendedCost
+                  ?.Amount || 0
+              );
+
             const temp:
               BillingItem = {
 
@@ -351,20 +414,84 @@ Promise<BillingItem[]> {
 
             }
 
-            consolidated[
-              key
-            ].tags = {
+            /*
+              Acumular el costo por valor de tag y quedarse con el
+              dominante: antes el último grupo de CE sobreescribía el
+              valor, mostrando un tag arbitrario por fila.
+            */
 
-              ...(consolidated[
-                key
-              ].tags || {}),
+            if (
+              !tagCosts.has(key)
+            ) {
 
-              [tagKey]:
-                tagValue
+              tagCosts.set(
+                key,
+                new Map()
+              );
 
-            };
+            }
+
+            const byValue =
+              tagCosts.get(key)!;
+
+            byValue.set(
+              tagValue,
+              (byValue.get(tagValue) || 0)
+                + tagCost
+            );
 
           }
+
+        }
+
+        for (
+          const [key, byValue] of
+            tagCosts
+        ) {
+
+          if (
+            !consolidated[key]
+          ) {
+
+            continue;
+
+          }
+
+          let dominant =
+            "Sin tag";
+
+          let dominantCost =
+            -Infinity;
+
+          for (
+            const [value, cost] of
+              byValue
+          ) {
+
+            if (
+              cost > dominantCost
+            ) {
+
+              dominant = value;
+
+              dominantCost = cost;
+
+            }
+
+          }
+
+          consolidated[
+            key
+          ].tags = {
+
+            ...(consolidated[
+              key
+            ].tags || {}),
+
+            [tagKey]:
+              dominant
+
+          };
 
         }
 

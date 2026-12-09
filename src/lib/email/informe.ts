@@ -7,9 +7,7 @@ import {
   type DayWindow,
   type ExpectedResource,
 } from "./compliance";
-
-const UX_LOGO_SRC =
-  "https://i0.wp.com/ux.technology/wp-content/uploads/2023/08/Logo-UX-Technology.png?fit=150%2C80&ssl=1";
+import { brandHead, brandHeader, brandFooter } from "./brand";
 
 export type ServerBackupDetail = {
   resourceName: string;
@@ -116,20 +114,20 @@ function formatDateShort(iso: string | null): string {
 
 function statusColor(status: string): string {
   const s = status.toUpperCase();
-  if (["COMPLETED", "AVAILABLE"].includes(s)) return "#10b981";
-  if (["FAILED", "ERROR", "SIN BACKUP"].includes(s)) return "#ef4444";
-  if (["IN_PROGRESS", "PROTECTING", "CREATING", "PARTIAL"].includes(s)) return "#f59e0b";
-  if (["EXPIRED", "DELETING"].includes(s)) return "#71717a";
-  return "#06b6d4";
+  if (["COMPLETED", "AVAILABLE"].includes(s)) return "#1E8E3E";
+  if (["FAILED", "ERROR", "SIN BACKUP"].includes(s)) return "#D93025";
+  if (["IN_PROGRESS", "PROTECTING", "CREATING", "PARTIAL"].includes(s)) return "#F9AB00";
+  if (["EXPIRED", "DELETING"].includes(s)) return "#6B6B8D";
+  return "#561EEA";
 }
 
 function statusBg(status: string): string {
   const s = status.toUpperCase();
-  if (["COMPLETED", "AVAILABLE"].includes(s)) return "#f0fdf4";
-  if (["FAILED", "ERROR", "SIN BACKUP"].includes(s)) return "#fef2f2";
-  if (["IN_PROGRESS", "PROTECTING", "CREATING", "PARTIAL"].includes(s)) return "#fffbeb";
-  if (["EXPIRED", "DELETING"].includes(s)) return "#f9fafb";
-  return "#f0f9ff";
+  if (["COMPLETED", "AVAILABLE"].includes(s)) return "#E8F5EE";
+  if (["FAILED", "ERROR", "SIN BACKUP"].includes(s)) return "#FCEBEA";
+  if (["IN_PROGRESS", "PROTECTING", "CREATING", "PARTIAL"].includes(s)) return "#FEF3D6";
+  if (["EXPIRED", "DELETING"].includes(s)) return "#F4F2FA";
+  return "#F0EBFB";
 }
 
 type WindowBackupRow = {
@@ -407,13 +405,11 @@ export async function generateInformeData(day?: DayWindow): Promise<InformeData>
 }
 
 function providerAccent(provider: string): string {
-  return provider === "AWS" ? "#f59e0b" : "#dc2626";
+  return provider === "AWS" ? "#561EEA" : "#E152AE";
 }
 
 function providerGradient(provider: string): string {
-  return provider === "AWS"
-    ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)"
-    : "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)";
+  return provider === "AWS" ? "#561EEA" : "#E152AE";
 }
 
 function renderProviderSection(report: ProviderReport): string {
@@ -427,22 +423,22 @@ function renderProviderSection(report: ProviderReport): string {
         .map((s) => {
           const sc = statusColor(s.status);
           const sb = statusBg(s.status);
-          const rowBg = s.coverage === "MISSING" ? "background:#fef2f2;" : "";
+          const rowBg = s.coverage === "MISSING" ? "background:#FCEBEA;" : "";
           return `<tr style="${rowBg}">
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:13px;font-weight:500;color:#1f2937;">${esc(s.resourceName)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;">${esc(s.resourceType)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;">${esc(s.region)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;">${esc(s.vaultName)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;"><span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600;color:${sc};background:${sb};${s.coverage === "MISSING" ? "border:1px solid #ef4444;" : ""}">${esc(s.status)}</span></td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;white-space:nowrap;">${formatDateShort(s.backupCreatedAt)}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;text-align:right;white-space:nowrap;">${s.sizeBytes !== null ? formatBytes(s.sizeBytes) : "—"}</td>
-            <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;white-space:nowrap;">${formatDateShort(s.backupExpiresAt)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:13px;font-weight:500;color:#12023C;">${esc(s.resourceName)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;">${esc(s.resourceType)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;">${esc(s.region)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;">${esc(s.vaultName)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;"><span style="display:inline-block;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:600;color:${sc};background:${sb};${s.coverage === "MISSING" ? "border:1px solid #D93025;" : ""}">${esc(s.status)}</span></td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;white-space:nowrap;">${formatDateShort(s.backupCreatedAt)}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;text-align:right;white-space:nowrap;">${s.sizeBytes !== null ? formatBytes(s.sizeBytes) : "—"}</td>
+            <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;white-space:nowrap;">${formatDateShort(s.backupExpiresAt)}</td>
           </tr>`;
         })
         .join("");
 
       const missingBanner = acc.missingServers > 0
-        ? `<p style="font-size:12px;font-weight:600;color:#ef4444;background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:8px 12px;margin:0 0 12px;">⚠ ${acc.missingServers} servidor(es) SIN BACKUP en esta cuenta</p>`
+        ? `<p style="font-size:12px;font-weight:600;color:#D93025;background:#FCEBEA;border:1px solid #F0B8B3;border-radius:6px;padding:8px 12px;margin:0 0 12px;">⚠ ${acc.missingServers} servidor(es) SIN BACKUP en esta cuenta</p>`
         : "";
 
       // Total = total instances in account (expected), Fallidos = failed + missing (SIN BACKUP = fallido)
@@ -455,48 +451,48 @@ function renderProviderSection(report: ProviderReport): string {
       <div style="margin-bottom:24px;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:12px;">
           <tr>
-            <td style="font-size:15px;font-weight:600;color:#1f2937;">${esc(acc.accountName)}</td>
-            <td align="right" style="font-size:12px;color:#9ca3af;">${esc(acc.accountId)} · ${esc(acc.region)}</td>
+            <td style="font-size:15px;font-weight:600;color:#12023C;">${esc(acc.accountName)}</td>
+            <td align="right" style="font-size:12px;color:#6B6B8D;">${esc(acc.accountId)} · ${esc(acc.region)}</td>
           </tr>
         </table>
         <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:16px;">
           <tr>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-radius:6px 0 0 6px;border-right:1px solid #e5e7eb;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Total</div>
-              <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${totalInstances}</div>
+            <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-radius:6px 0 0 6px;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Total</div>
+              <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${totalInstances}</div>
             </td>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Exitosos</div>
-              <div style="font-size:20px;font-weight:700;color:#10b981;margin-top:2px;">${exitosos}</div>
+            <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Exitosos</div>
+              <div style="font-size:20px;font-weight:700;color:#1E8E3E;margin-top:2px;">${exitosos}</div>
             </td>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Fallidos</div>
-              <div style="font-size:20px;font-weight:700;color:#ef4444;margin-top:2px;">${fallidos}</div>
+            <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Fallidos</div>
+              <div style="font-size:20px;font-weight:700;color:#D93025;margin-top:2px;">${fallidos}</div>
             </td>
-            <td width="25%" style="padding:10px 12px;background:#f9fafb;border-radius:0 6px 6px 0;">
-              <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Cobertura</div>
-              <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${coberturaPct}%</div>
+            <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-radius:0 6px 6px 0;">
+              <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Cobertura</div>
+              <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${coberturaPct}%</div>
             </td>
           </tr>
         </table>
         ${missingBanner}
         ${acc.servers.length > 0 ? `
-        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #E0DDED;border-radius:8px;overflow:hidden;">
           <thead>
-            <tr style="background:#f9fafb;">
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Servidor</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Tipo</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Región</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Vault</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Estado</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Fecha</th>
-              <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Tamaño</th>
-              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Expira</th>
+            <tr style="background:#561EEA;">
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Servidor</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Tipo</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Región</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Vault</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Estado</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Fecha</th>
+              <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Tamaño</th>
+              <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Expira</th>
             </tr>
           </thead>
           <tbody>${serverRows}</tbody>
         </table>
-        ` : `<p style="font-size:13px;color:#9ca3af;margin:0;">Sin backups registrados.</p>`}
+        ` : `<p style="font-size:13px;color:#6B6B8D;margin:0;">Sin backups registrados.</p>`}
       </div>`;
     })
     .join("");
@@ -516,7 +512,7 @@ function renderProviderSection(report: ProviderReport): string {
         </tr>
       </table>
     </div>
-    <div style="padding:20px;background:#ffffff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+    <div style="padding:20px;background:#ffffff;border:1px solid #E0DDED;border-top:none;border-radius:0 0 10px 10px;">
       ${accountSections}
     </div>
   </div>`;
@@ -536,76 +532,57 @@ export function generateEmailHtml(data: InformeData): string {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informe diario de backups — ${esc(dateLabel)}</title>
+${brandHead(`Informe diario de backups — ${esc(dateLabel)}`)}
 </head>
-<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+<body style="margin:0;padding:0;background:#F4F2FA;font-family:'Montserrat','Segoe UI',Arial,sans-serif;">
 <center style="width:100%;padding:24px 0;">
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:960px;width:100%;margin:0 auto;">
 
-  <tr>
-    <td bgcolor="#0f172a" style="background:#0f172a;padding:24px 32px;border-radius:12px 12px 0 0;">
-      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-        <tr>
-          <td style="vertical-align:middle;width:1%;white-space:nowrap;padding-right:16px;">
-            <img src="${UX_LOGO_SRC}" alt="UX Technology" width="120" height="70" style="display:block;border-radius:10px;">
-          </td>
-          <td style="vertical-align:middle;">
-            <div style="font-size:24px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">MC Inventory</div>
-            <div style="font-size:14px;color:#cbd5e1;margin-top:3px;">Informe diario de backups de servidores</div>
-          </td>
-          <td align="right" style="vertical-align:middle;white-space:nowrap;">
-            <div style="font-size:13px;color:#94a3b8;">${esc(dateLabel)}</div>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
+  ${brandHeader("Informe diario de backups de servidores", esc(dateLabel))}
 
   <tr>
-    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
-      <div style="font-size:16px;font-weight:600;color:#1f2937;margin-bottom:6px;">Resumen ejecutivo — día anterior</div>
-      <div style="font-size:12px;color:#6b7280;margin-bottom:16px;">Cobertura: ${globalSummary.coveredServers}/${globalSummary.expectedServers} servidores con backup exitoso (${globalSummary.coveragePct}%)</div>
-      ${globalSummary.missingServers > 0 ? `<div style="font-size:13px;font-weight:700;color:#ffffff;background:#ef4444;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚠ ${globalSummary.missingServers} SERVIDOR(ES) SIN BACKUP — revisar detalle en rojo</div>` : `<div style="font-size:13px;font-weight:600;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;margin-bottom:16px;">✓ Todos los servidores tienen backup del día anterior</div>`}
+    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
+      <div style="font-size:16px;font-weight:600;color:#12023C;margin-bottom:6px;">Resumen ejecutivo — día anterior</div>
+      <div style="font-size:12px;color:#6B6B8D;margin-bottom:16px;">Cobertura: ${globalSummary.coveredServers}/${globalSummary.expectedServers} servidores con backup exitoso (${globalSummary.coveragePct}%)</div>
+      ${globalSummary.missingServers > 0 ? `<div style="font-size:13px;font-weight:700;color:#ffffff;background:#D93025;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚠ ${globalSummary.missingServers} SERVIDOR(ES) SIN BACKUP — revisar detalle en rojo</div>` : `<div style="font-size:13px;font-weight:600;color:#1E8E3E;background:#E8F5EE;border:1px solid #A3D9B4;border-radius:8px;padding:12px 16px;margin-bottom:16px;">✓ Todos los servidores tienen backup del día anterior</div>`}
       <table cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
-          <td width="16%" style="padding:12px 14px;background:#f9fafb;border-radius:8px 0 0 0;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Total servidores</div>
-            <div style="font-size:24px;font-weight:700;color:#1f2937;margin-top:4px;">${globalSummary.totalAllServers}</div>
+          <td width="16%" style="padding:12px 14px;background:#F4F2FA;border-radius:8px 0 0 0;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Total servidores</div>
+            <div style="font-size:24px;font-weight:700;color:#12023C;margin-top:4px;">${globalSummary.totalAllServers}</div>
           </td>
-          <td width="16%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#f59e0b;text-transform:uppercase;letter-spacing:0.5px;">Excepciones</div>
-            <div style="font-size:24px;font-weight:700;color:#f59e0b;margin-top:4px;">${globalSummary.excludedServers}</div>
+          <td width="16%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#F9AB00;text-transform:uppercase;letter-spacing:0.5px;">Excepciones</div>
+            <div style="font-size:24px;font-weight:700;color:#F9AB00;margin-top:4px;">${globalSummary.excludedServers}</div>
           </td>
-          <td width="16%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">En plan</div>
-            <div style="font-size:24px;font-weight:700;color:#1f2937;margin-top:4px;">${globalSummary.expectedServers}</div>
+          <td width="16%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">En plan</div>
+            <div style="font-size:24px;font-weight:700;color:#12023C;margin-top:4px;">${globalSummary.expectedServers}</div>
           </td>
-          <td width="16%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Exitosos</div>
-            <div style="font-size:24px;font-weight:700;color:#10b981;margin-top:4px;">${globalSummary.coveredServers}</div>
+          <td width="16%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Exitosos</div>
+            <div style="font-size:24px;font-weight:700;color:#1E8E3E;margin-top:4px;">${globalSummary.coveredServers}</div>
           </td>
-          <td width="16%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Fallidos</div>
-            <div style="font-size:24px;font-weight:700;color:#ef4444;margin-top:4px;">${globalSummary.missingServers}</div>
+          <td width="16%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Fallidos</div>
+            <div style="font-size:24px;font-weight:700;color:#D93025;margin-top:4px;">${globalSummary.missingServers}</div>
           </td>
-          <td width="16%" style="padding:12px 14px;background:#f9fafb;border-radius:0 8px 0 0;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Cobertura</div>
-            <div style="font-size:24px;font-weight:700;color:#10b981;margin-top:4px;">${globalSummary.coveragePct}%</div>
+          <td width="16%" style="padding:12px 14px;background:#F4F2FA;border-radius:0 8px 0 0;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Cobertura</div>
+            <div style="font-size:24px;font-weight:700;color:#1E8E3E;margin-top:4px;">${globalSummary.coveragePct}%</div>
           </td>
         </tr>
         <tr>
-          <td colspan="6" style="padding:12px 14px;background:#f9fafb;border-radius:0 0 8px 8px;border-top:1px solid #e5e7eb;">
+          <td colspan="6" style="padding:12px 14px;background:#F4F2FA;border-radius:0 0 8px 8px;border-top:1px solid #E0DDED;">
             <table cellpadding="0" cellspacing="0" border="0" width="100%">
               <tr>
-                <td width="33%" style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Total backups</td>
-                <td width="34%" style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Volumen total</td>
-                <td width="33%" style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">&nbsp;</td>
+                <td width="33%" style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Total backups</td>
+                <td width="34%" style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Volumen total</td>
+                <td width="33%" style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">&nbsp;</td>
               </tr>
               <tr>
-                <td style="font-size:18px;font-weight:700;color:#6b7280;">${globalSummary.totalBackups}</td>
-                <td style="font-size:18px;font-weight:700;color:#6b7280;">${formatBytes(globalSummary.totalBytes)}</td>
+                <td style="font-size:18px;font-weight:700;color:#6B6B8D;">${globalSummary.totalBackups}</td>
+                <td style="font-size:18px;font-weight:700;color:#6B6B8D;">${formatBytes(globalSummary.totalBytes)}</td>
                 <td>&nbsp;</td>
               </tr>
             </table>
@@ -616,7 +593,7 @@ export function generateEmailHtml(data: InformeData): string {
   </tr>
 
   <tr>
-    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
+    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
       ${renderProviderSection(aws)}
       ${renderProviderSection(huawei)}
     </td>
@@ -624,19 +601,14 @@ export function generateEmailHtml(data: InformeData): string {
 
   ${globalSummary.excludedServerNames && globalSummary.excludedServerNames.length > 0 ? `
   <tr>
-    <td style="background:#fffbeb;padding:16px 32px;border-left:1px solid #fde68a;border-right:1px solid #fde68a;border-top:1px solid #fde68a;">
-      <div style="font-size:13px;font-weight:600;color:#92400e;margin-bottom:8px;">⚠ Servidores en excepciones (${globalSummary.excludedServers})</div>
-      <div style="font-size:12px;color:#78350f;line-height:1.6;">${globalSummary.excludedServerNames.map(n => `<span style="display:inline-block;background:#fef3c7;border:1px solid #fde68a;border-radius:4px;padding:2px 8px;margin:2px 4px;font-size:11px;">${esc(n)}</span>`).join("")}</div>
+    <td style="background:#FEF3D6;padding:16px 32px;border-left:1px solid #F3D488;border-right:1px solid #F3D488;border-top:1px solid #F3D488;">
+      <div style="font-size:13px;font-weight:600;color:#8A5A00;margin-bottom:8px;">⚠ Servidores en excepciones (${globalSummary.excludedServers})</div>
+      <div style="font-size:12px;color:#7A5200;line-height:1.6;">${globalSummary.excludedServerNames.map(n => `<span style="display:inline-block;background:#FBF3E7;border:1px solid #F3D488;border-radius:4px;padding:2px 8px;margin:2px 4px;font-size:11px;">${esc(n)}</span>`).join("")}</div>
     </td>
   </tr>
   ` : ""}
 
-  <tr>
-    <td bgcolor="#1e293b" style="background:#1e293b;padding:20px 32px;border-radius:0 0 12px 12px;text-align:center;">
-      <div style="font-size:13px;color:#94a3b8;">UX Technology · MC Inventory</div>
-      <div style="font-size:11px;color:#64748b;margin-top:4px;">Informe generado automáticamente · ${esc(dateLabel)}</div>
-    </td>
-  </tr>
+  ${brandFooter(esc(dateLabel))}
 
 </table>
 </center>

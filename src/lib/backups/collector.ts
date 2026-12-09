@@ -7,11 +7,11 @@ import { collectHuaweiDdsBackups } from "./huawei-dds";
 import { collectHuaweiObsDbBackups } from "./huawei-obs-db";
 import { collectAWSLogBackups } from "./aws-logs";
 import { collectHuaweiLogBackups } from "./huawei-logs";
+import { collectAWSNetworkingBackups } from "./aws-networking";
 import { createRefreshLog, finishRefreshLog, upsertBackups } from "./repository";
-import { upsertRdsBackups, upsertLogBackups, upsertVaultCapacity, cleanupSinCarpetas, enrichDatabaseVersions } from "./repository-extended";
+import { upsertRdsBackups, upsertLogBackups, upsertNetworkingBackups, upsertVaultCapacity, cleanupSinCarpetas, enrichDatabaseVersions } from "./repository-extended";
 import { queryAudit } from "@/lib/db/pool";
-import { populateBitacora, fillBitacoraFromInventory } from "./bitacora";
-import { readInventoryCache } from "@/lib/inventory/cache";
+import { populateBitacora } from "./bitacora";
 import type { BackupRefreshSummary } from "./types";
 
 let running = false;
@@ -29,7 +29,7 @@ export async function refreshBackups(
   try {
     const limit = pLimit(2);
 
-    const [aws, huawei, awsRds, huaweiRds, huaweiDds, huaweiObsDb, awsLogs, huaweiLogs] = await Promise.all([
+    const [aws, huawei, awsRds, huaweiRds, huaweiDds, huaweiObsDb, awsLogs, huaweiLogs, awsNetworking] = await Promise.all([
       limit(() => collectAWSBackups()),
       limit(() => collectHuaweiBackups()),
       limit(() => collectAWSRdsBackups()),
@@ -38,6 +38,7 @@ export async function refreshBackups(
       limit(() => collectHuaweiObsDbBackups()),
       limit(() => collectAWSLogBackups()),
       limit(() => collectHuaweiLogBackups()),
+      limit(() => collectAWSNetworkingBackups()),
     ]);
 
     const accounts = [
@@ -49,13 +50,15 @@ export async function refreshBackups(
       ...huaweiObsDb.accounts,
       ...awsLogs.accounts,
       ...huaweiLogs.accounts,
+      ...awsNetworking.accounts,
     ];
 
-    const [serverUpserted, rdsUpserted, logUpserted, vaultUpserted] = await Promise.all([
+    const [serverUpserted, rdsUpserted, logUpserted, vaultUpserted, networkingUpserted] = await Promise.all([
       upsertBackups([...aws.records, ...huawei.records]),
       upsertRdsBackups([...awsRds.records, ...huaweiRds.records, ...huaweiDds.records, ...huaweiObsDb.records]),
       upsertLogBackups([...awsLogs.records, ...huaweiLogs.records]),
       upsertVaultCapacity(huawei.vaultCapacity),
+      upsertNetworkingBackups(awsNetworking.records),
     ]);
 
     // Clean up stale "(sin carpetas)" entries where actual server folders exist
@@ -89,58 +92,15 @@ export async function refreshBackups(
       console.error("[db-version] enrichment error:", e instanceof Error ? e.message : e);
     });
 
-    // Populate bitácora from backup tables, then fill inventory gaps (non-blocking)
-    populateBitacora().then(async (r) => {
+    // Populate bitácora from backup tables + inventory fill (non-blocking)
+    populateBitacora().then((r) => {
       const total = r.serverRows + r.rdsRows + r.logRows + r.gapRows;
-      console.log(`[bitacora] populated: ${r.serverRows} server, ${r.rdsRows} rds, ${r.logRows} log, ${r.gapRows} gaps = ${total} total`);
-
-      // Fill gaps from inventory cache (instances without any backup)
-      try {
-        const cache = readInventoryCache();
-        if (cache?.data) {
-          const instances: { provider: string; accountId: string; accountName: string; service: string; instanceName: string; resourceId: string; engine: string; backupType: string }[] = [];
-          for (const item of cache.data) {
-            // Only EC2 (AWS) and ECS (Huawei) are servers — exclude AWS ECS (Elastic Container Service)
-            if (item.service === "EC2" || (item.service === "ECS" && item.provider === "HUAWEI CLOUD")) {
-              instances.push({
-                provider: item.provider,
-                accountId: item.accountId,
-                accountName: item.accountName,
-                service: item.service,
-                instanceName: item.name || item.id,
-                resourceId: item.id || item.name || "",
-                engine: "",
-                backupType: "server",
-              });
-            }
-            if (item.service === "RDS" || item.resourceType === "DATABASE") {
-              const eng = item.engine || "";
-              const svc = eng.toLowerCase().startsWith("docdb") || eng.toLowerCase().startsWith("documentdb") ? "DocumentDB"
-                : eng.toLowerCase().startsWith("mongodb") || eng.toLowerCase().startsWith("dds") ? "DDS"
-                : "RDS";
-              instances.push({
-                provider: item.provider,
-                accountId: item.accountId,
-                accountName: item.accountName,
-                service: svc,
-                instanceName: item.name || item.id,
-                resourceId: item.id || item.name || "",
-                engine: eng,
-                backupType: "rds",
-              });
-            }
-          }
-          const invRows = await fillBitacoraFromInventory(instances);
-          if (invRows > 0) console.log(`[bitacora] inventory gaps filled: ${invRows} rows`);
-        }
-      } catch (e) {
-        console.error("[bitacora] inventory fill error:", e instanceof Error ? e.message : e);
-      }
+      console.log(`[bitacora] populated: ${r.serverRows} server, ${r.rdsRows} rds, ${r.logRows} log, ${r.gapRows} gaps, ${r.cleanupRows} cleaned, ${r.rdsCleanedRows} rdsCleaned, ${r.rdsSnapshotsPurgedRows} rdsSnapsPurged, ${r.renamedRows} renamed, ${r.logCleanedRows} logCleaned, ${r.logFilledRows} logFilled, ${r.forcedRows} forced, ${r.filledRows} filled = ${total} total`);
     }).catch((e) => {
       console.error("[bitacora] populate error:", e instanceof Error ? e.message : e);
     });
 
-    const totalUpserted = serverUpserted + rdsUpserted + logUpserted + vaultUpserted;
+    const totalUpserted = serverUpserted + rdsUpserted + logUpserted + vaultUpserted + networkingUpserted;
     const failed = accounts.filter((a) => !a.ok).length;
     const status = failed === 0 ? "success" : totalUpserted > 0 || accounts.some((a) => a.ok) ? "partial" : "error";
     const finishedAt = new Date().toISOString();
@@ -150,6 +110,7 @@ export async function refreshBackups(
       serverUpserted,
       rdsUpserted,
       logUpserted,
+      networkingUpserted,
     });
     return { logId, trigger, status, recordsUpserted: totalUpserted, accounts, startedAt, finishedAt };
   } catch (error: any) {

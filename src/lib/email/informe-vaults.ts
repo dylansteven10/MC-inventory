@@ -7,9 +7,7 @@
 import { queryAudit } from "@/lib/db/pool";
 import { getPreviousDayBogota } from "@/lib/email/compliance";
 import type { DayWindow } from "@/lib/email/compliance";
-
-const UX_LOGO_SRC =
-  "https://i0.wp.com/ux.technology/wp-content/uploads/2023/08/Logo-UX-Technology.png?fit=150%2C80&ssl=1";
+import { brandHead, brandHeader, brandFooter } from "@/lib/email/brand";
 
 // ── Types ──
 
@@ -187,53 +185,53 @@ export function generateVaultsEmailHtml(data: VaultsInformeData): string {
 
   const accountSections = accounts.map((acct) => {
     const vaultRows = acct.vaults.map((v) => {
-      const pctColor = v.usedPercent >= 90 ? "#ef4444" : v.usedPercent >= 70 ? "#f59e0b" : "#10b981";
-      const rowBg = v.usedPercent >= 90 ? "background:#fef2f2;" : v.usedPercent >= 70 ? "background:#fffbeb;" : "";
+      const pctColor = v.usedPercent >= 90 ? "#D93025" : v.usedPercent >= 70 ? "#F9AB00" : "#1E8E3E";
+      const rowBg = v.usedPercent >= 90 ? "background:#FCEBEA;" : v.usedPercent >= 70 ? "background:#FEF3D6;" : "";
       return `<tr style="${rowBg}">
-        <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:13px;font-weight:500;color:#1f2937;">${esc(v.vaultName)}</td>
-        <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;text-align:right;white-space:nowrap;">${v.usedGB}</td>
-        <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280;text-align:right;white-space:nowrap;">${v.capacityGB}</td>
-        <td style="padding:8px 10px;border-bottom:1px solid #e5e7eb;font-size:12px;font-weight:600;text-align:right;white-space:nowrap;color:${pctColor};">${v.usedPercentStr}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:13px;font-weight:500;color:#12023C;">${esc(v.vaultName)}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;text-align:right;white-space:nowrap;">${v.usedGB}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;color:#6B6B8D;text-align:right;white-space:nowrap;">${v.capacityGB}</td>
+        <td style="padding:8px 10px;border-bottom:1px solid #E0DDED;font-size:12px;font-weight:600;text-align:right;white-space:nowrap;color:${pctColor};">${v.usedPercentStr}</td>
       </tr>`;
     }).join("");
 
-    const acctPctColor = acct.avgUsedPercent >= 90 ? "#ef4444" : acct.avgUsedPercent >= 70 ? "#f59e0b" : "#10b981";
+    const acctPctColor = acct.avgUsedPercent >= 90 ? "#D93025" : acct.avgUsedPercent >= 70 ? "#F9AB00" : "#1E8E3E";
 
     return `
     <div style="margin-bottom:24px;">
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:12px;">
         <tr>
-          <td style="font-size:15px;font-weight:600;color:#1f2937;">${esc(acct.accountName)}</td>
-          <td align="right" style="font-size:12px;color:#9ca3af;">${esc(acct.accountId)} · ${esc(acct.region)}</td>
+          <td style="font-size:15px;font-weight:600;color:#12023C;">${esc(acct.accountName)}</td>
+          <td align="right" style="font-size:12px;color:#6B6B8D;">${esc(acct.accountId)} · ${esc(acct.region)}</td>
         </tr>
       </table>
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:16px;">
         <tr>
-          <td width="25%" style="padding:10px 12px;background:#f9fafb;border-radius:6px 0 0 6px;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Vaults</div>
-            <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${acct.vaultCount}</div>
+          <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-radius:6px 0 0 6px;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Vaults</div>
+            <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${acct.vaultCount}</div>
           </td>
-          <td width="25%" style="padding:10px 12px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Used Capacity</div>
-            <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${acct.totalUsedGB} GB</div>
+          <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Used Capacity</div>
+            <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${acct.totalUsedGB} GB</div>
           </td>
-          <td width="25%" style="padding:10px 12px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Vault Capacity</div>
-            <div style="font-size:20px;font-weight:700;color:#1f2937;margin-top:2px;">${acct.totalCapacityGB} GB</div>
+          <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Vault Capacity</div>
+            <div style="font-size:20px;font-weight:700;color:#12023C;margin-top:2px;">${acct.totalCapacityGB} GB</div>
           </td>
-          <td width="25%" style="padding:10px 12px;background:#f9fafb;border-radius:0 6px 6px 0;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Used Capacity %</div>
+          <td width="25%" style="padding:10px 12px;background:#F4F2FA;border-radius:0 6px 6px 0;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Used Capacity %</div>
             <div style="font-size:20px;font-weight:700;color:${acctPctColor};margin-top:2px;">${acct.avgUsedPercent}%</div>
           </td>
         </tr>
       </table>
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #E0DDED;border-radius:8px;overflow:hidden;">
         <thead>
-          <tr style="background:#f9fafb;">
-            <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Vault</th>
-            <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Used Capacity (GB)</th>
-            <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Vault Capacity (GB)</th>
-            <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #e5e7eb;">Used Capacity %</th>
+          <tr style="background:#561EEA;">
+            <th align="left" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Vault</th>
+            <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Used Capacity (GB)</th>
+            <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Vault Capacity (GB)</th>
+            <th align="right" style="padding:8px 10px;font-size:11px;font-weight:600;color:#ffffff;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid #E0DDED;">Used Capacity %</th>
           </tr>
         </thead>
         <tbody>${vaultRows}</tbody>
@@ -244,72 +242,53 @@ export function generateVaultsEmailHtml(data: VaultsInformeData): string {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informe diario de capacidad de Vaults — ${esc(dateLabel)}</title>
+${brandHead(`Informe diario de capacidad de Vaults — ${esc(dateLabel)}`)}
 </head>
-<body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;">
+<body style="margin:0;padding:0;background:#F4F2FA;font-family:'Montserrat','Segoe UI',Arial,sans-serif;">
 <center style="width:100%;padding:24px 0;">
 <table cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:960px;width:100%;margin:0 auto;">
 
-  <tr>
-    <td bgcolor="#0f172a" style="background:#0f172a;padding:24px 32px;border-radius:12px 12px 0 0;">
-      <table cellpadding="0" cellspacing="0" border="0" width="100%">
-        <tr>
-          <td style="vertical-align:middle;width:1%;white-space:nowrap;padding-right:16px;">
-            <img src="${UX_LOGO_SRC}" alt="UX Technology" width="120" height="70" style="display:block;border-radius:10px;">
-          </td>
-          <td style="vertical-align:middle;">
-            <div style="font-size:24px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">MC Inventory</div>
-            <div style="font-size:14px;color:#cbd5e1;margin-top:3px;">Informe diario de capacidad de Vaults — Huawei Cloud</div>
-          </td>
-          <td align="right" style="vertical-align:middle;white-space:nowrap;">
-            <div style="font-size:13px;color:#94a3b8;">${esc(dateLabel)}</div>
-          </td>
-        </tr>
-      </table>
-    </td>
-  </tr>
+  ${brandHeader("Informe diario de capacidad de Vaults — Huawei Cloud", esc(dateLabel))}
 
   <tr>
-    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
-      <div style="font-size:16px;font-weight:600;color:#1f2937;margin-bottom:6px;">Resumen ejecutivo — Huawei Cloud CBR</div>
-      ${criticalVaults > 0 ? `<div style="font-size:13px;font-weight:700;color:#ffffff;background:#ef4444;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚠ ${criticalVaults} vault(s) con uso ≥ 90% — riesgo crítico</div>` : ""}
-      ${warningVaults > 0 ? `<div style="font-size:13px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚡ ${warningVaults} vault(s) con uso ≥ 70% — atención requerida</div>` : ""}
-      ${criticalVaults === 0 && warningVaults === 0 ? `<div style="font-size:13px;font-weight:600;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:12px 16px;margin-bottom:16px;">✓ Todos los vaults con uso menor al 70%</div>` : ""}
+    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
+      <div style="font-size:16px;font-weight:600;color:#12023C;margin-bottom:6px;">Resumen ejecutivo — Huawei Cloud CBR</div>
+      ${criticalVaults > 0 ? `<div style="font-size:13px;font-weight:700;color:#ffffff;background:#D93025;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚠ ${criticalVaults} vault(s) con uso ≥ 90% — riesgo crítico</div>` : ""}
+      ${warningVaults > 0 ? `<div style="font-size:13px;font-weight:600;color:#8A5A00;background:#FBF3E7;border:1px solid #F3D488;border-radius:8px;padding:12px 16px;margin-bottom:16px;">⚡ ${warningVaults} vault(s) con uso ≥ 70% — atención requerida</div>` : ""}
+      ${criticalVaults === 0 && warningVaults === 0 ? `<div style="font-size:13px;font-weight:600;color:#1E8E3E;background:#E8F5EE;border:1px solid #A3D9B4;border-radius:8px;padding:12px 16px;margin-bottom:16px;">✓ Todos los vaults con uso menor al 70%</div>` : ""}
       <table cellpadding="0" cellspacing="0" border="0" width="100%">
         <tr>
-          <td width="20%" style="padding:12px 14px;background:#f9fafb;border-radius:8px 0 0 0;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Total vaults</div>
-            <div style="font-size:24px;font-weight:700;color:#1f2937;margin-top:4px;">${totalVaults}</div>
+          <td width="20%" style="padding:12px 14px;background:#F4F2FA;border-radius:8px 0 0 0;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Total vaults</div>
+            <div style="font-size:24px;font-weight:700;color:#12023C;margin-top:4px;">${totalVaults}</div>
           </td>
-          <td width="20%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#ef4444;text-transform:uppercase;letter-spacing:0.5px;">Críticos (≥90%)</div>
-            <div style="font-size:24px;font-weight:700;color:#ef4444;margin-top:4px;">${criticalVaults}</div>
+          <td width="20%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#D93025;text-transform:uppercase;letter-spacing:0.5px;">Críticos (≥90%)</div>
+            <div style="font-size:24px;font-weight:700;color:#D93025;margin-top:4px;">${criticalVaults}</div>
           </td>
-          <td width="20%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#f59e0b;text-transform:uppercase;letter-spacing:0.5px;">Alerta (≥70%)</div>
-            <div style="font-size:24px;font-weight:700;color:#f59e0b;margin-top:4px;">${warningVaults}</div>
+          <td width="20%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#F9AB00;text-transform:uppercase;letter-spacing:0.5px;">Alerta (≥70%)</div>
+            <div style="font-size:24px;font-weight:700;color:#F9AB00;margin-top:4px;">${warningVaults}</div>
           </td>
-          <td width="20%" style="padding:12px 14px;background:#f9fafb;border-right:1px solid #e5e7eb;">
-            <div style="font-size:11px;color:#10b981;text-transform:uppercase;letter-spacing:0.5px;">Sanos (&lt;70%)</div>
-            <div style="font-size:24px;font-weight:700;color:#10b981;margin-top:4px;">${healthyVaults}</div>
+          <td width="20%" style="padding:12px 14px;background:#F4F2FA;border-right:1px solid #E0DDED;">
+            <div style="font-size:11px;color:#1E8E3E;text-transform:uppercase;letter-spacing:0.5px;">Sanos (&lt;70%)</div>
+            <div style="font-size:24px;font-weight:700;color:#1E8E3E;margin-top:4px;">${healthyVaults}</div>
           </td>
-          <td width="20%" style="padding:12px 14px;background:#f9fafb;border-radius:0 8px 0 0;">
-            <div style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Used Capacity %</div>
-            <div style="font-size:24px;font-weight:700;color:#1f2937;margin-top:4px;">${avgUsedPercent}%</div>
+          <td width="20%" style="padding:12px 14px;background:#F4F2FA;border-radius:0 8px 0 0;">
+            <div style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Used Capacity %</div>
+            <div style="font-size:24px;font-weight:700;color:#12023C;margin-top:4px;">${avgUsedPercent}%</div>
           </td>
         </tr>
         <tr>
-          <td colspan="5" style="padding:12px 14px;background:#f9fafb;border-radius:0 0 8px 8px;border-top:1px solid #e5e7eb;">
+          <td colspan="5" style="padding:12px 14px;background:#F4F2FA;border-radius:0 0 8px 8px;border-top:1px solid #E0DDED;">
             <table cellpadding="0" cellspacing="0" border="0" width="100%">
               <tr>
-                <td width="50%" style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Total usado</td>
-                <td width="50%" style="font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.5px;">Total capacidad</td>
+                <td width="50%" style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Total usado</td>
+                <td width="50%" style="font-size:11px;color:#6B6B8D;text-transform:uppercase;letter-spacing:0.5px;">Total capacidad</td>
               </tr>
               <tr>
-                <td style="font-size:18px;font-weight:700;color:#6b7280;">${totalUsedGB} GB</td>
-                <td style="font-size:18px;font-weight:700;color:#6b7280;">${totalCapacityGB} GB</td>
+                <td style="font-size:18px;font-weight:700;color:#6B6B8D;">${totalUsedGB} GB</td>
+                <td style="font-size:18px;font-weight:700;color:#6B6B8D;">${totalCapacityGB} GB</td>
               </tr>
             </table>
           </td>
@@ -319,8 +298,8 @@ export function generateVaultsEmailHtml(data: VaultsInformeData): string {
   </tr>
 
   <tr>
-    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;">
-      <div style="background:linear-gradient(135deg,#ef4444,#dc2626);padding:16px 20px;border-radius:10px 10px 0 0;">
+    <td style="background:#ffffff;padding:24px 32px;border-left:1px solid #E0DDED;border-right:1px solid #E0DDED;">
+      <div style="background:#E152AE;padding:16px 20px;border-radius:10px 10px 0 0;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%">
           <tr>
             <td>
@@ -330,18 +309,13 @@ export function generateVaultsEmailHtml(data: VaultsInformeData): string {
           </tr>
         </table>
       </div>
-      <div style="padding:20px;background:#ffffff;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 10px 10px;">
+      <div style="padding:20px;background:#ffffff;border:1px solid #E0DDED;border-top:none;border-radius:0 0 10px 10px;">
         ${accountSections}
       </div>
     </td>
   </tr>
 
-  <tr>
-    <td bgcolor="#1e293b" style="background:#1e293b;padding:20px 32px;border-radius:0 0 12px 12px;text-align:center;">
-      <div style="font-size:13px;color:#94a3b8;">UX Technology · MC Inventory</div>
-      <div style="font-size:11px;color:#64748b;margin-top:4px;">Informe generado automáticamente · ${esc(dateLabel)}</div>
-    </td>
-  </tr>
+  ${brandFooter(esc(dateLabel))}
 
 </table>
 </center>

@@ -9,10 +9,12 @@ import {
   Clock3,
   Database,
   ExternalLink,
+  Eye,
   FileBarChart,
   HardDrive,
   History,
   Inbox,
+  Network,
   Plus,
   RefreshCw,
   ScrollText,
@@ -29,13 +31,15 @@ import type { InformeData } from "@/lib/email/informe";
 import type { RdsInformeData } from "@/lib/email/informe-rds";
 import type { LogsInformeData } from "@/lib/email/informe-logs";
 import type { VaultsInformeData } from "@/lib/email/informe-vaults";
+import type { NetworkingInformeData } from "@/lib/email/informe-networking";
 import { formatBogota } from "./shared";
 import ServersReport from "./servers-report";
 import RdsReport from "./rds-report";
 import LogsReport from "./logs-report";
 import VaultsReport from "./vaults-report";
+import NetworkingReport from "./networking-report";
 
-type ReportType = "servers" | "rds" | "logs" | "vaults";
+type ReportType = "servers" | "rds" | "logs" | "vaults" | "networking";
 type ProviderTab = "aws" | "huawei";
 
 type Recipient = {
@@ -64,6 +68,7 @@ type AllReports = {
   rds: RdsInformeData;
   logs: LogsInformeData;
   vaults: VaultsInformeData;
+  networking: NetworkingInformeData;
   sendGridConfigured: boolean;
 };
 
@@ -72,6 +77,7 @@ const REPORT_META: Record<ReportType, { label: string; short: string }> = {
   rds: { label: "Bases de datos", short: "bases de datos" },
   logs: { label: "Logs transaccionales", short: "logs" },
   vaults: { label: "Vaults Huawei", short: "vaults Huawei" },
+  networking: { label: "Networking", short: "networking" },
 };
 
 export default function InformesPage() {
@@ -154,6 +160,9 @@ export default function InformesPage() {
       if (json.vaults) {
         json.vaults.accounts?.forEach((a: any) => allIds.add(a.accountId));
       }
+      if (json.networking) {
+        json.networking.accounts?.forEach((a: any) => allIds.add(a.accountId));
+      }
       setCuentasAbiertas(allIds);
     } catch {
       toast.error("Error cargando datos del informe");
@@ -212,7 +221,9 @@ export default function InformesPage() {
       toast.error("Ningún correo adicional es válido");
       return;
     }
-    handleSendEmail(sendReportType, sendProvider, unique);
+    // vaults (solo Huawei) y networking (solo AWS) no tienen filtro de proveedor
+    const provider = sendReportType === "vaults" || sendReportType === "networking" ? "all" : sendProvider;
+    handleSendEmail(sendReportType, provider, unique);
   };
 
   const openQuickSend = (type: ReportType) => {
@@ -445,12 +456,13 @@ export default function InformesPage() {
       </div>
 
       <div className="page-section" style={{ animationDelay: "0.03s" }}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {([
             { id: "servers", label: "Servidores", desc: `${data.servers.globalSummary.coveredServers}/${data.servers.globalSummary.expectedServers} con backup · ${data.servers.globalSummary.coveragePct}% cobertura`, icon: <Server size={17} />, active: reportType === "servers", accent: "#8b5cf6" },
-            { id: "rds", label: "Bases de datos", desc: `${data.rds.globalSummary.coveredDatabases}/${data.rds.globalSummary.expectedDatabases} con backup · ${data.rds.globalSummary.coveragePct}% cobertura`, icon: <Database size={17} />, active: reportType === "rds", accent: "#06b6d4" },
+            { id: "rds", label: "Bases de datos", desc: `${data.rds.globalSummary.coveredDatabases}/${data.rds.globalSummary.expectedDatabases} con backup · ${data.rds.globalSummary.coveragePct}% del plan`, icon: <Database size={17} />, active: reportType === "rds", accent: "#06b6d4" },
             { id: "logs", label: "Logs transaccionales", desc: `${data.logs.globalSummary.coveredServers}/${data.logs.globalSummary.expectedServers} con backup · ${data.logs.globalSummary.coveragePct}% cobertura`, icon: <History size={17} />, active: reportType === "logs", accent: "#f59e0b" },
             { id: "vaults", label: "Vaults Huawei", desc: "Capacidad de vaults CBR", icon: <HardDrive size={17} />, active: reportType === "vaults", accent: "#ef4444" },
+            { id: "networking", label: "Networking", desc: `${data.networking.completedDevices}/${data.networking.totalDevices} equipos teleco · ${data.networking.coveragePct}%`, icon: <Network size={17} />, active: reportType === "networking", accent: "#22d3ee" },
           ] as const).map((t) => (
             <button
               key={t.id}
@@ -512,8 +524,23 @@ export default function InformesPage() {
           onToggleCuenta={toggleCuenta}
         />
       )}
+      {reportType === "networking" && (
+        <NetworkingReport
+          data={data.networking}
+          cuentasAbiertas={cuentasAbiertas}
+          onToggleCuenta={toggleCuenta}
+        />
+      )}
 
-      <div className="page-section flex justify-end">
+      <div className="page-section flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={() => window.open(`/api/informes/preview?reportType=${reportType}`, "_blank")}
+          className="px-4 py-2.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-sm flex items-center gap-2 hover:bg-cyan-500/20 text-cyan-200 transition-all"
+          title="Ver el informe tal como llega por correo, con el estilo de marca UX Technology"
+        >
+          <Eye size={16} /> Vista previa del correo
+        </button>
         <button
           type="button"
           onClick={() => openQuickSend(reportType)}
@@ -618,13 +645,14 @@ export default function InformesPage() {
                   {/* Per-informe-type filter */}
                   <div className="mb-3">
                     <p className="text-[11px] uppercase tracking-widest text-[var(--text-secondary)] mb-2">Destinatarios para</p>
-                    <div className="grid grid-cols-5 gap-2">
+                    <div className="grid grid-cols-6 gap-2">
                       {([
                         { id: "all" as const, label: "Todos" },
                         { id: "servers" as const, label: "Servidores" },
                         { id: "rds" as const, label: "BD" },
                         { id: "logs" as const, label: "Logs" },
                         { id: "vaults" as const, label: "Vaults" },
+                        { id: "networking" as const, label: "Networking" },
                       ] as const).map((o) => (
                         <button
                           key={o.id}
@@ -679,6 +707,7 @@ export default function InformesPage() {
                             r.reportType === "servers" ? "bg-purple-500/10 text-purple-300 border-purple-500/20" :
                             r.reportType === "rds" ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20" :
                             r.reportType === "logs" ? "bg-amber-500/10 text-amber-300 border-amber-500/20" :
+                            r.reportType === "networking" ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20" :
                             "bg-red-500/10 text-red-300 border-red-500/20"
                           }`}>
                             {!r.reportType ? "Todos" : REPORT_META[r.reportType as ReportType]?.short || r.reportType}
@@ -729,6 +758,7 @@ export default function InformesPage() {
                           { id: "rds" as string | null, label: "BD" },
                           { id: "logs" as string | null, label: "Logs" },
                           { id: "vaults" as string | null, label: "Vaults" },
+                          { id: "networking" as string | null, label: "Networking" },
                         ]).map((o) => (
                           <span key={o.label} className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${!o.id ? "bg-violet-500/10 text-violet-300 border-violet-500/20" : "bg-[var(--bg-hover)]/30 text-[var(--text-secondary)] border-[var(--border)]"}`}>{o.label}</span>
                         ))}
@@ -853,17 +883,18 @@ export default function InformesPage() {
                   )}
                   <div>
                     <p className="text-[11px] uppercase tracking-widest text-[var(--text-secondary)] mb-2">Informe</p>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-5 gap-2">
                       {([
                         { id: "servers", label: "Servidores" },
                         { id: "rds", label: "Bases de datos" },
                         { id: "logs", label: "Logs" },
                         { id: "vaults", label: "Vaults Huawei" },
+                        { id: "networking", label: "Networking" },
                       ] as const).map((o) => (
                         <button
                           key={o.id}
                           type="button"
-                          onClick={() => setSendReportType(o.id)}
+                          onClick={() => { setSendReportType(o.id); setSendProvider("all"); }}
                           className={`py-2.5 rounded-xl text-sm font-medium border transition-all ${sendReportType === o.id ? "bg-violet-600 text-white border-violet-600" : "border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"}`}
                         >
                           {o.label}
@@ -871,7 +902,7 @@ export default function InformesPage() {
                       ))}
                     </div>
                   </div>
-                  {sendReportType !== "vaults" && (
+                  {sendReportType !== "vaults" && sendReportType !== "networking" && (
                   <div>
                     <p className="text-[11px] uppercase tracking-widest text-[var(--text-secondary)] mb-2">Alcance del informe</p>
                     <div className="grid grid-cols-3 gap-2">
@@ -897,6 +928,14 @@ export default function InformesPage() {
                     <p className="text-[11px] uppercase tracking-widest text-[var(--text-secondary)] mb-2">Alcance</p>
                     <div className="px-3 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--text-secondary)]">
                       Solo Huawei Cloud (CBR) — AWS no aplica
+                    </div>
+                  </div>
+                  )}
+                  {sendReportType === "networking" && (
+                  <div>
+                    <p className="text-[11px] uppercase tracking-widest text-[var(--text-secondary)] mb-2">Alcance</p>
+                    <div className="px-3 py-2.5 rounded-xl border border-[var(--border)] text-sm text-[var(--text-secondary)]">
+                      Solo AWS (S3) — FortiGate y pfSense · envío automático cada lunes 07:00
                     </div>
                   </div>
                   )}

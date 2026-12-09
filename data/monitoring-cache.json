@@ -1,5 +1,5 @@
 {
-  "timestamp": 1794412758319,
+  "timestamp": 1796129901181,
   "data": {
     "accounts": {
       "954669981484": {
@@ -12,7 +12,7 @@
               "instanceId": "i-07aac437cc1ea90ac",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.0268889215591344,
+              "cpuUtilization": 1.0031484379618807,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -20,7 +20,7 @@
               "instanceId": "i-09ad3c8a1dfae10b2",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 42.873574384047295,
+              "cpuUtilization": 42.791054904130114,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -28,7 +28,7 @@
               "instanceId": "i-0fb1f52d6b80dc485",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.8118086899748842,
+              "cpuUtilization": 1.6005820462286209,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -36,7 +36,7 @@
               "instanceId": "i-08b9d933d7d9e6d9d",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.198135382143986,
+              "cpuUtilization": 3.3635482891966557,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -44,7 +44,7 @@
               "instanceId": "i-06aaf8545ddec8983",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.2098071873713363,
+              "cpuUtilization": 3.0000142135763928,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -52,7 +52,7 @@
               "instanceId": "i-015a84a561751b874",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.7361635374885123,
+              "cpuUtilization": 2.6273316178615573,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -60,7 +60,7 @@
               "instanceId": "i-07a425baa00430bb4",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.0188861783099603,
+              "cpuUtilization": 3.1606769432774064,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -68,7 +68,7 @@
               "instanceId": "i-00457dfe90082bfe4",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.5894021153961337,
+              "cpuUtilization": 4.509555559205171,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -76,14 +76,14 @@
               "instanceId": "i-0b82d9e25bf4c1de5",
               "instanceType": "t3.small",
               "state": "running",
-              "cpuUtilization": 0.35396093384365673,
+              "cpuUtilization": 0.33888888888888885,
               "networkIn": 0,
               "networkOut": 0
             },
             {
-              "instanceId": "i-0f10007da4a83d170",
-              "instanceType": "t3.xlarge",
-              "state": "terminated",
+              "instanceId": "i-087bf823d7081872c",
+              "instanceType": "t3.medium",
+              "state": "stopped",
               "cpuUtilization": 0,
               "networkIn": 0,
               "networkOut": 0
@@ -92,8 +92,8 @@
           "summary": {
             "total": 10,
             "running": 9,
-            "stopped": 0,
-            "avgCpu": 6.979847481126101
+            "stopped": 1,
+            "avgCpu": 6.932755655591855
           }
         },
         "rds": {
@@ -102,8 +102,8 @@
               "dbInstanceIdentifier": "ganadllo",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 5.914944095496306,
-              "databaseConnections": 1.8,
+              "cpuUtilization": 6.3463356681582015,
+              "databaseConnections": 0,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -111,8 +111,8 @@
               "dbInstanceIdentifier": "matricap",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 4.801563321031923,
-              "databaseConnections": 10,
+              "cpuUtilization": 5.001888213752552,
+              "databaseConnections": 14.6,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -120,8 +120,8 @@
               "dbInstanceIdentifier": "matrixdev",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 6.105277206708424,
-              "databaseConnections": 24.8,
+              "cpuUtilization": 57.43666633178761,
+              "databaseConnections": 15.4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -129,7 +129,7 @@
               "dbInstanceIdentifier": "pruganaweb",
               "engine": "postgres",
               "status": "available",
-              "cpuUtilization": 3.836072025344642,
+              "cpuUtilization": 3.818514747529898,
               "databaseConnections": 0,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -138,8 +138,8 @@
               "dbInstanceIdentifier": "pruganaweb-all",
               "engine": "mysql",
               "status": "available",
-              "cpuUtilization": 4.251441227344654,
-              "databaseConnections": 0,
+              "cpuUtilization": 4.640849361589646,
+              "databaseConnections": 1,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -147,7 +147,7 @@
               "dbInstanceIdentifier": "sigadllo",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 5.285724889818757,
+              "cpuUtilization": 5.609698042592881,
               "databaseConnections": 0,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -156,8 +156,8 @@
               "dbInstanceIdentifier": "uxintegracion",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 5.567413728817535,
-              "databaseConnections": 2.4,
+              "cpuUtilization": 6.056895395381351,
+              "databaseConnections": 9,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -165,8 +165,8 @@
           "summary": {
             "total": 7,
             "available": 7,
-            "avgCpu": 5.108919499223177,
-            "totalConnections": 39
+            "avgCpu": 12.701549680113162,
+            "totalConnections": 40
           }
         },
         "ecs": {
@@ -179,7 +179,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754489
+        "lastUpdated": 1796129895450
       },
       "185793273623": {
         "accountId": "185793273623",
@@ -188,18 +188,10 @@
         "ec2": {
           "instances": [
             {
-              "instanceId": "i-0c641534dedff370a",
-              "instanceType": "t3.large",
-              "state": "stopped",
-              "cpuUtilization": 0,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
               "instanceId": "i-0725230283d2f1d5d",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 16.623355220974343,
+              "cpuUtilization": 13.160268415844056,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -207,7 +199,7 @@
               "instanceId": "i-0b3afd44969003f99",
               "instanceType": "m5.2xlarge",
               "state": "running",
-              "cpuUtilization": 1.695315049661155,
+              "cpuUtilization": 3.885209939921921,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -215,7 +207,7 @@
               "instanceId": "i-0e1407e9255c7929b",
               "instanceType": "t3.small",
               "state": "running",
-              "cpuUtilization": 12.428320654950936,
+              "cpuUtilization": 6.854863504472216,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -223,7 +215,7 @@
               "instanceId": "i-09c6cf00ac80e7185",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.3588120765086293,
+              "cpuUtilization": 1.15346271845481,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -231,7 +223,7 @@
               "instanceId": "i-0a3d10abd692bb65f",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 84.93741922893662,
+              "cpuUtilization": 75.20433324467946,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -239,7 +231,7 @@
               "instanceId": "i-001968fc4582b87a2",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.9499483372496016,
+              "cpuUtilization": 1.6268647998779906,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -247,7 +239,7 @@
               "instanceId": "i-06bd87588ba88f1b5",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 9.271913476615875,
+              "cpuUtilization": 9.965689187073234,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -255,7 +247,7 @@
               "instanceId": "i-044cf3ee191911f7d",
               "instanceType": "m7i.xlarge",
               "state": "running",
-              "cpuUtilization": 6.445286115174351,
+              "cpuUtilization": 6.133155028237501,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -263,7 +255,7 @@
               "instanceId": "i-0dea513615e1800d8",
               "instanceType": "c5.xlarge",
               "state": "running",
-              "cpuUtilization": 76.75331530675732,
+              "cpuUtilization": 2.9689798148221094,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -271,7 +263,7 @@
               "instanceId": "i-08fae234f080f5543",
               "instanceType": "c4.xlarge",
               "state": "running",
-              "cpuUtilization": 0.6691781890371334,
+              "cpuUtilization": 0.607770065292433,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -279,7 +271,7 @@
               "instanceId": "i-0b7ee2eb9f9e98bf9",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 4.799789287261232,
+              "cpuUtilization": 3.6885187179724586,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -287,16 +279,16 @@
               "instanceId": "i-022f54a9df303bb06",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.5513814917807787,
+              "cpuUtilization": 1.035598477825019,
               "networkIn": 0,
               "networkOut": 0
             }
           ],
           "summary": {
-            "total": 13,
+            "total": 12,
             "running": 12,
-            "stopped": 1,
-            "avgCpu": 18.207002869575664
+            "stopped": 0,
+            "avgCpu": 10.523726159539434
           }
         },
         "rds": {
@@ -318,7 +310,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754425
+        "lastUpdated": 1796129895190
       },
       "509565608358": {
         "accountId": "509565608358",
@@ -330,7 +322,7 @@
               "instanceId": "i-0f7315c2500b4cead",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 5.225700895360274,
+              "cpuUtilization": 12.383057021688826,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -338,7 +330,7 @@
               "instanceId": "i-026a5ac44b43b99a8",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 8.778715763034326,
+              "cpuUtilization": 8.88079874841333,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -346,7 +338,7 @@
               "instanceId": "i-05d1951865fdd72da",
               "instanceType": "t3.2xlarge",
               "state": "running",
-              "cpuUtilization": 7.216722959991365,
+              "cpuUtilization": 10.58389384273964,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -354,7 +346,7 @@
               "instanceId": "i-05ea0c03df6e2446e",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 8.875059520174545,
+              "cpuUtilization": 2.1991562182371402,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -362,7 +354,7 @@
               "instanceId": "i-05ff75e11815147ab",
               "instanceType": "t3.2xlarge",
               "state": "running",
-              "cpuUtilization": 16.282550371912773,
+              "cpuUtilization": 16.172979572197054,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -371,7 +363,7 @@
             "total": 5,
             "running": 5,
             "stopped": 0,
-            "avgCpu": 9.275749902094656
+            "avgCpu": 10.0439770806552
           }
         },
         "rds": {
@@ -380,8 +372,8 @@
               "dbInstanceIdentifier": "manager-1",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 2.3727621169637496,
-              "databaseConnections": 110,
+              "cpuUtilization": 2.2837347227164155,
+              "databaseConnections": 90.4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -389,8 +381,8 @@
               "dbInstanceIdentifier": "manager-2",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 2.506086718606961,
-              "databaseConnections": 68,
+              "cpuUtilization": 1.8893832936608643,
+              "databaseConnections": 52,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -398,8 +390,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 2.4394244177853555,
-            "totalConnections": 178
+            "avgCpu": 2.08655900818864,
+            "totalConnections": 142.4
           }
         },
         "ecs": {
@@ -412,7 +404,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754297
+        "lastUpdated": 1796129894048
       },
       "501445982782": {
         "accountId": "501445982782",
@@ -424,7 +416,7 @@
               "instanceId": "i-0044ee964fc200903",
               "instanceType": "m5.2xlarge",
               "state": "running",
-              "cpuUtilization": 2.1194209828228354,
+              "cpuUtilization": 2.271733340000667,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -432,7 +424,7 @@
               "instanceId": "i-064fd889b9e338416",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 9.806447118698447,
+              "cpuUtilization": 2.7193899415416016,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -441,7 +433,7 @@
             "total": 2,
             "running": 2,
             "stopped": 0,
-            "avgCpu": 5.962934050760641
+            "avgCpu": 2.4955616407711343
           }
         },
         "rds": {
@@ -450,8 +442,8 @@
               "dbInstanceIdentifier": "alianza",
               "engine": "postgres",
               "status": "available",
-              "cpuUtilization": 96.88977243904901,
-              "databaseConnections": 80,
+              "cpuUtilization": 76.20451940823978,
+              "databaseConnections": 64,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -459,8 +451,8 @@
               "dbInstanceIdentifier": "histalianza",
               "engine": "postgres",
               "status": "available",
-              "cpuUtilization": 6.131785920312106,
-              "databaseConnections": 3,
+              "cpuUtilization": 5.735098279008113,
+              "databaseConnections": 4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -468,8 +460,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 51.51077917968056,
-            "totalConnections": 83
+            "avgCpu": 40.969808843623944,
+            "totalConnections": 68
           }
         },
         "ecs": {
@@ -482,7 +474,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754348
+        "lastUpdated": 1796129893981
       },
       "423028650986": {
         "accountId": "423028650986",
@@ -494,7 +486,7 @@
               "instanceId": "i-0478a1ca39f0e8eb9",
               "instanceType": "t3a.medium",
               "state": "running",
-              "cpuUtilization": 4.353805445933183,
+              "cpuUtilization": 3.8945506873729183,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -502,7 +494,7 @@
               "instanceId": "i-0cd754f22b048b5da",
               "instanceType": "t3a.large",
               "state": "running",
-              "cpuUtilization": 4.358793330149197,
+              "cpuUtilization": 4.150758427184158,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -510,7 +502,7 @@
               "instanceId": "i-0490e75f5dcf17d33",
               "instanceType": "c5ad.2xlarge",
               "state": "running",
-              "cpuUtilization": 8.93478527011691,
+              "cpuUtilization": 10.576725095344505,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -518,7 +510,7 @@
               "instanceId": "i-02daefca2712fdcd4",
               "instanceType": "c5ad.2xlarge",
               "state": "running",
-              "cpuUtilization": 16.32480571017607,
+              "cpuUtilization": 14.522707220525925,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -526,7 +518,7 @@
               "instanceId": "i-00120bbe47a17a39d",
               "instanceType": "c5ad.2xlarge",
               "state": "running",
-              "cpuUtilization": 5.630833333333333,
+              "cpuUtilization": 4.38229954906672,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -534,7 +526,7 @@
               "instanceId": "i-00fff04d773222170",
               "instanceType": "c5.2xlarge",
               "state": "running",
-              "cpuUtilization": 3.9270834241616903,
+              "cpuUtilization": 4.237222222222222,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -542,7 +534,7 @@
               "instanceId": "i-07274302e78f4499c",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.4155008663491513,
+              "cpuUtilization": 2.1909810449664557,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -550,7 +542,7 @@
               "instanceId": "i-0744c93d0e7f6de57",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 26.04645352409363,
+              "cpuUtilization": 23.84846764337412,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -558,7 +550,7 @@
               "instanceId": "i-07acfe34a6226fbfc",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 9.141876212121824,
+              "cpuUtilization": 9.135865250867472,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -566,7 +558,7 @@
               "instanceId": "i-0738330bc294dee2b",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.7054854026333883,
+              "cpuUtilization": 1.3636192770284439,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -574,7 +566,7 @@
               "instanceId": "i-0cc2431596a6eb6ba",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 14.58097046771411,
+              "cpuUtilization": 12.264485850819556,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -582,7 +574,7 @@
               "instanceId": "i-0fea949ba3e7b1c42",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 21.364480174676626,
+              "cpuUtilization": 14.12306352150342,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -590,7 +582,7 @@
               "instanceId": "i-02aed8195c17afdb9",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 12.791252409703649,
+              "cpuUtilization": 7.869348496495713,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -599,7 +591,7 @@
             "total": 13,
             "running": 13,
             "stopped": 0,
-            "avgCpu": 10.12124042855098
+            "avgCpu": 8.658468791290126
           }
         },
         "rds": {
@@ -608,7 +600,7 @@
               "dbInstanceIdentifier": "capacitacion",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 5.6195762231118565,
+              "cpuUtilization": 5.274910774863166,
               "databaseConnections": 84,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -626,8 +618,8 @@
               "dbInstanceIdentifier": "prismaprod",
               "engine": "mysql",
               "status": "available",
-              "cpuUtilization": 22.46527457959388,
-              "databaseConnections": 58.8,
+              "cpuUtilization": 19.2974810608959,
+              "databaseConnections": 59.4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -644,8 +636,8 @@
               "dbInstanceIdentifier": "vigiapru",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 4.943367713982011,
-              "databaseConnections": 1,
+              "cpuUtilization": 6.3700879071860035,
+              "databaseConnections": 0,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -653,8 +645,8 @@
           "summary": {
             "total": 5,
             "available": 5,
-            "avgCpu": 6.605643703337551,
-            "totalConnections": 143.8
+            "avgCpu": 6.188495948589014,
+            "totalConnections": 143.4
           }
         },
         "ecs": {
@@ -667,7 +659,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754448
+        "lastUpdated": 1796129895261
       },
       "945005718351": {
         "accountId": "945005718351",
@@ -701,7 +693,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754725
+        "lastUpdated": 1796129895874
       },
       "861262569826": {
         "accountId": "861262569826",
@@ -735,7 +727,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754756
+        "lastUpdated": 1796129895876
       },
       "464783675999": {
         "accountId": "464783675999",
@@ -1114,7 +1106,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755109
+        "lastUpdated": 1796129896498
       },
       "815983288204": {
         "accountId": "815983288204",
@@ -1148,79 +1140,71 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412754764
+        "lastUpdated": 1796129895947
       },
       "152266913008": {
         "accountId": "152266913008",
         "accountName": "invictus-antioquia",
-        "region": "us-east-1",
+        "region": "us-west-2",
         "ec2": {
           "instances": [
             {
-              "instanceId": "i-0efa4515a5685f5a3",
+              "instanceId": "i-02e2cba886e9e0b79",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.460480572316386,
+              "cpuUtilization": 0.9782391727866512,
               "networkIn": 0,
               "networkOut": 0
             },
             {
-              "instanceId": "i-00a1a86a064ac8240",
+              "instanceId": "i-038a8b3f24bd60fa0",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.153308211553073,
+              "cpuUtilization": 0.5667756867393599,
               "networkIn": 0,
               "networkOut": 0
             },
             {
-              "instanceId": "i-07dcc01747c9806af",
+              "instanceId": "i-0696fe42740de0d03",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.239142238967226,
+              "cpuUtilization": 1.9539816403775883,
               "networkIn": 0,
               "networkOut": 0
             },
             {
-              "instanceId": "i-02bc1f9dab44de866",
-              "instanceType": "t3.large",
-              "state": "running",
-              "cpuUtilization": 2.9600171977277787,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
-              "instanceId": "i-05454f9eea1eb251c",
+              "instanceId": "i-044a004b21e826461",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.878041211629251,
+              "cpuUtilization": 0.2528586118479547,
               "networkIn": 0,
               "networkOut": 0
             }
           ],
           "summary": {
-            "total": 5,
-            "running": 5,
+            "total": 4,
+            "running": 4,
             "stopped": 0,
-            "avgCpu": 2.7381978864387433
+            "avgCpu": 0.9379637779378885
           }
         },
         "rds": {
           "instances": [
             {
-              "dbInstanceIdentifier": "invictusescritura",
+              "dbInstanceIdentifier": "invictus-instances",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 6.798732864392686,
-              "databaseConnections": 1385,
+              "cpuUtilization": 0.6438659897777221,
+              "databaseConnections": 26,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
             {
-              "dbInstanceIdentifier": "invictuslectura",
+              "dbInstanceIdentifier": "invictus-instances-us-west-2b",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 0.8678712205383197,
-              "databaseConnections": 36.4,
+              "cpuUtilization": 0.6204437959843121,
+              "databaseConnections": 25,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -1228,366 +1212,30 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 3.833302042465503,
-            "totalConnections": 1421.4
+            "avgCpu": 0.6321548928810171,
+            "totalConnections": 51
           }
         },
         "ecs": {
           "clusters": [
             {
-              "clusterName": "security-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "bff-integration-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "bff-sellers-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 13,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "transaction-lg-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 4,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "legacy-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "generic-services-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "collected-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "transaction-recharges-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "papelery-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "bff-administration-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "promotional-ms-cluster",
+              "clusterName": "invictus",
               "status": "ACTIVE",
               "cpuUtilization": 0,
               "memoryUtilization": 0,
               "runningTasksCount": 0,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "millonario-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "payment-voucher-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "products-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "transaction-astro-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "hierarchies-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "biometrics-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 0,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "transaction-notifier-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "sellers-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "payments-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "lotteries-games-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 13,
-              "servicesCount": 2
-            },
-            {
-              "clusterName": "money-control-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "shopping-cart-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "recharges-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "raffles-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "conciliation-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 7,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "raspa-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "trino-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "siga-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 10,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "wiretransfer-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "external-wager-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 3,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "msnotifier-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "scheduler-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 0,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "transaction-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "lotteries-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "dynamic-storage-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 15,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "awards-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 10,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "remittances-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "online-games-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 2,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "astro-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 4,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "accounting-interface-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 0,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "credits-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
-            },
-            {
-              "clusterName": "metabase-ms-cluster",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 1,
-              "servicesCount": 1
+              "servicesCount": 44
             }
           ],
           "summary": {
-            "totalClusters": 43,
-            "totalTasks": 130,
+            "totalClusters": 1,
+            "totalTasks": 0,
             "totalServices": 44,
             "avgCpu": 0,
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755009
+        "lastUpdated": 1796129898050
       },
       "171158266043": {
         "accountId": "171158266043",
@@ -1599,7 +1247,7 @@
               "instanceId": "i-0ff88cee8ffccd566",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.8451157423990066,
+              "cpuUtilization": 1.8508652410706812,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -1608,7 +1256,7 @@
             "total": 1,
             "running": 1,
             "stopped": 0,
-            "avgCpu": 1.8451157423990066
+            "avgCpu": 1.8508652410706812
           }
         },
         "rds": {
@@ -1617,7 +1265,7 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 3.664339765376076,
+              "cpuUtilization": 3.7095810693060587,
               "databaseConnections": 3,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -1626,8 +1274,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 3.8868491951024167,
-              "databaseConnections": 161.4,
+              "cpuUtilization": 3.6353392121006185,
+              "databaseConnections": 103,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -1635,8 +1283,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 3.7755944802392465,
-            "totalConnections": 164.4
+            "avgCpu": 3.672460140703339,
+            "totalConnections": 106
           }
         },
         "ecs": {
@@ -1658,7 +1306,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755530
+        "lastUpdated": 1796129897474
       },
       "557701608708": {
         "accountId": "557701608708",
@@ -1670,7 +1318,7 @@
               "instanceId": "i-040aab55b6a441023",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.2468740992327048,
+              "cpuUtilization": 2.0450093842296186,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -1679,7 +1327,7 @@
             "total": 1,
             "running": 1,
             "stopped": 0,
-            "avgCpu": 2.2468740992327048
+            "avgCpu": 2.0450093842296186
           }
         },
         "rds": {
@@ -1688,8 +1336,8 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 3.4971992869373048,
-              "databaseConnections": 5,
+              "cpuUtilization": 3.887209238718742,
+              "databaseConnections": 136.6,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -1697,8 +1345,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 4.376484942831517,
-              "databaseConnections": 161.2,
+              "cpuUtilization": 3.5246405421984415,
+              "databaseConnections": 3,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -1706,8 +1354,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 3.936842114884411,
-            "totalConnections": 166.2
+            "avgCpu": 3.7059248904585917,
+            "totalConnections": 139.6
           }
         },
         "ecs": {
@@ -1729,56 +1377,55 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755577
+        "lastUpdated": 1796129897473
       },
       "805149720478": {
         "accountId": "805149720478",
         "accountName": "invictus-cap-antioquia",
-        "region": "us-east-1",
+        "region": "us-west-2",
         "ec2": {
           "instances": [
             {
-              "instanceId": "i-0aa9a2ffaf2baf7ce",
+              "instanceId": "i-0beca608e1e8f34ed",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.954111830494648,
+              "cpuUtilization": 0.5964200713622279,
+              "networkIn": 0,
+              "networkOut": 0
+            },
+            {
+              "instanceId": "i-08ba2265843d0b5ca",
+              "instanceType": "c6in.xlarge",
+              "state": "running",
+              "cpuUtilization": 0.4038356559563681,
               "networkIn": 0,
               "networkOut": 0
             }
           ],
           "summary": {
-            "total": 1,
-            "running": 1,
+            "total": 2,
+            "running": 2,
             "stopped": 0,
-            "avgCpu": 1.954111830494648
+            "avgCpu": 0.500127863659298
           }
         },
         "rds": {
           "instances": [
             {
-              "dbInstanceIdentifier": "invictus-instance-db",
+              "dbInstanceIdentifier": "invictus-db-west",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 23.29338194705679,
-              "databaseConnections": 3.2,
-              "freeableMemory": 0,
-              "freeStorageSpace": 0
-            },
-            {
-              "dbInstanceIdentifier": "invictus-instance-db-reader",
-              "engine": "aurora-mysql",
-              "status": "available",
-              "cpuUtilization": 22.08991920560717,
+              "cpuUtilization": 26.269799991448163,
               "databaseConnections": 2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
           ],
           "summary": {
-            "total": 2,
-            "available": 2,
-            "avgCpu": 22.69165057633198,
-            "totalConnections": 5.2
+            "total": 1,
+            "available": 1,
+            "avgCpu": 26.269799991448163,
+            "totalConnections": 2
           }
         },
         "ecs": {
@@ -1800,7 +1447,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755604
+        "lastUpdated": 1796129897972
       },
       "500133512632": {
         "accountId": "500133512632",
@@ -1812,7 +1459,7 @@
               "instanceId": "i-024210b4d01479eec",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.749308890605176,
+              "cpuUtilization": 1.6996121649077995,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -1820,7 +1467,7 @@
               "instanceId": "i-08714228c0055c38a",
               "instanceType": "t3.small",
               "state": "running",
-              "cpuUtilization": 3.1092480894710244,
+              "cpuUtilization": 3.1274642046144128,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -1828,7 +1475,7 @@
               "instanceId": "i-0d92b89f451b4bda7",
               "instanceType": "t2.small",
               "state": "running",
-              "cpuUtilization": 3.637846214139538,
+              "cpuUtilization": 4.638888888888889,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -1836,7 +1483,7 @@
               "instanceId": "i-007fad34f7742bec0",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.8041431950960451,
+              "cpuUtilization": 1.8874823008253603,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -1845,7 +1492,7 @@
             "total": 4,
             "running": 4,
             "stopped": 0,
-            "avgCpu": 2.575136597327946
+            "avgCpu": 2.838361889809115
           }
         },
         "rds": {
@@ -1854,8 +1501,8 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 48.01621452424178,
-              "databaseConnections": 65.2,
+              "cpuUtilization": 29.134939221563727,
+              "databaseConnections": 60,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -1863,8 +1510,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 33.27236345821602,
-              "databaseConnections": 2,
+              "cpuUtilization": 24.950368996138955,
+              "databaseConnections": 5,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -1872,103 +1519,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 40.644288991228905,
-            "totalConnections": 67.2
-          }
-        },
-        "ecs": {
-          "clusters": [
-            {
-              "clusterName": "invictus",
-              "status": "ACTIVE",
-              "cpuUtilization": 0,
-              "memoryUtilization": 0,
-              "runningTasksCount": 47,
-              "servicesCount": 44
-            }
-          ],
-          "summary": {
-            "totalClusters": 1,
-            "totalTasks": 47,
-            "totalServices": 44,
-            "avgCpu": 0,
-            "avgMemory": 0
-          }
-        },
-        "lastUpdated": 1794412755617
-      },
-      "816069142009": {
-        "accountId": "816069142009",
-        "accountName": "invictus-huila",
-        "region": "us-east-1",
-        "ec2": {
-          "instances": [
-            {
-              "instanceId": "i-0be4fc89543fa2b1b",
-              "instanceType": "t3.medium",
-              "state": "running",
-              "cpuUtilization": 1.398275777305486,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
-              "instanceId": "i-0a0c46f0d23fcc63b",
-              "instanceType": "t3.small",
-              "state": "running",
-              "cpuUtilization": 3.024978977918201,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
-              "instanceId": "i-03555f8791790de09",
-              "instanceType": "t2.small",
-              "state": "running",
-              "cpuUtilization": 3.283156231663988,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
-              "instanceId": "i-0f99e4cf4eb49a87d",
-              "instanceType": "t3.medium",
-              "state": "running",
-              "cpuUtilization": 2.113367364272307,
-              "networkIn": 0,
-              "networkOut": 0
-            }
-          ],
-          "summary": {
-            "total": 4,
-            "running": 4,
-            "stopped": 0,
-            "avgCpu": 2.4549445877899956
-          }
-        },
-        "rds": {
-          "instances": [
-            {
-              "dbInstanceIdentifier": "invictus-instance-db",
-              "engine": "aurora-mysql",
-              "status": "available",
-              "cpuUtilization": 1.0037676796433928,
-              "databaseConnections": 269.6,
-              "freeableMemory": 0,
-              "freeStorageSpace": 0
-            },
-            {
-              "dbInstanceIdentifier": "invictus-instance-db-reader",
-              "engine": "aurora-mysql",
-              "status": "available",
-              "cpuUtilization": 0.9167957726004752,
-              "databaseConnections": 14,
-              "freeableMemory": 0,
-              "freeStorageSpace": 0
-            }
-          ],
-          "summary": {
-            "total": 2,
-            "available": 2,
-            "avgCpu": 0.960281726121934,
-            "totalConnections": 283.6
+            "avgCpu": 27.04265410885134,
+            "totalConnections": 65
           }
         },
         "ecs": {
@@ -1990,7 +1542,102 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755618
+        "lastUpdated": 1796129898774
+      },
+      "816069142009": {
+        "accountId": "816069142009",
+        "accountName": "invictus-huila",
+        "region": "us-east-1",
+        "ec2": {
+          "instances": [
+            {
+              "instanceId": "i-0be4fc89543fa2b1b",
+              "instanceType": "t3.medium",
+              "state": "running",
+              "cpuUtilization": 1.4556574989412565,
+              "networkIn": 0,
+              "networkOut": 0
+            },
+            {
+              "instanceId": "i-0a0c46f0d23fcc63b",
+              "instanceType": "t3.small",
+              "state": "running",
+              "cpuUtilization": 2.7855665205802005,
+              "networkIn": 0,
+              "networkOut": 0
+            },
+            {
+              "instanceId": "i-03555f8791790de09",
+              "instanceType": "t2.small",
+              "state": "running",
+              "cpuUtilization": 3.2845584377251136,
+              "networkIn": 0,
+              "networkOut": 0
+            },
+            {
+              "instanceId": "i-0f99e4cf4eb49a87d",
+              "instanceType": "t3.medium",
+              "state": "running",
+              "cpuUtilization": 2.177433421381934,
+              "networkIn": 0,
+              "networkOut": 0
+            }
+          ],
+          "summary": {
+            "total": 4,
+            "running": 4,
+            "stopped": 0,
+            "avgCpu": 2.4258039696571263
+          }
+        },
+        "rds": {
+          "instances": [
+            {
+              "dbInstanceIdentifier": "invictus-instance-db",
+              "engine": "aurora-mysql",
+              "status": "available",
+              "cpuUtilization": 0.9754064288530754,
+              "databaseConnections": 243.4,
+              "freeableMemory": 0,
+              "freeStorageSpace": 0
+            },
+            {
+              "dbInstanceIdentifier": "invictus-instance-db-reader",
+              "engine": "aurora-mysql",
+              "status": "available",
+              "cpuUtilization": 0.7854235435938709,
+              "databaseConnections": 13,
+              "freeableMemory": 0,
+              "freeStorageSpace": 0
+            }
+          ],
+          "summary": {
+            "total": 2,
+            "available": 2,
+            "avgCpu": 0.8804149862234731,
+            "totalConnections": 256.4
+          }
+        },
+        "ecs": {
+          "clusters": [
+            {
+              "clusterName": "invictus",
+              "status": "ACTIVE",
+              "cpuUtilization": 0,
+              "memoryUtilization": 0,
+              "runningTasksCount": 45,
+              "servicesCount": 44
+            }
+          ],
+          "summary": {
+            "totalClusters": 1,
+            "totalTasks": 45,
+            "totalServices": 44,
+            "avgCpu": 0,
+            "avgMemory": 0
+          }
+        },
+        "lastUpdated": 1796129898719
       },
       "108405836057": {
         "accountId": "108405836057",
@@ -2011,7 +1658,7 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 25.908900400734314,
+              "cpuUtilization": 27.082915741430025,
               "databaseConnections": 2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -2020,8 +1667,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 26.605400932284674,
-              "databaseConnections": 53,
+              "cpuUtilization": 29.38302212469031,
+              "databaseConnections": 52.2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2029,8 +1676,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 26.257150666509496,
-            "totalConnections": 55
+            "avgCpu": 28.232968933060167,
+            "totalConnections": 54.2
           }
         },
         "ecs": {
@@ -2052,7 +1699,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756057
+        "lastUpdated": 1796129898757
       },
       "367957183454": {
         "accountId": "367957183454",
@@ -2064,7 +1711,7 @@
               "instanceId": "i-042efccc71f887b6a",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.3728843152801193,
+              "cpuUtilization": 1.2145770877189137,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2072,7 +1719,7 @@
               "instanceId": "i-0b8f4079a32fe7291",
               "instanceType": "t2.micro",
               "state": "running",
-              "cpuUtilization": 2.100817953806123,
+              "cpuUtilization": 2.1544856206420095,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2080,7 +1727,7 @@
               "instanceId": "i-0953669a656fd5b8e",
               "instanceType": "t2.small",
               "state": "running",
-              "cpuUtilization": 2.7883587539232058,
+              "cpuUtilization": 4.227657908232611,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2088,7 +1735,7 @@
               "instanceId": "i-09114387832a2a681",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.746285909923484,
+              "cpuUtilization": 1.784761160895692,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2097,7 +1744,7 @@
             "total": 4,
             "running": 4,
             "stopped": 0,
-            "avgCpu": 2.002086733233233
+            "avgCpu": 2.3453704443723065
           }
         },
         "rds": {
@@ -2106,8 +1753,8 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 26.872926149395937,
-              "databaseConnections": 2,
+              "cpuUtilization": 25.343570715014174,
+              "databaseConnections": 3,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -2115,8 +1762,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 29.365030624041587,
-              "databaseConnections": 87,
+              "cpuUtilization": 27.459734502265757,
+              "databaseConnections": 71.2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2124,8 +1771,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 28.118978386718762,
-            "totalConnections": 89
+            "avgCpu": 26.401652608639964,
+            "totalConnections": 74.2
           }
         },
         "ecs": {
@@ -2147,7 +1794,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756094
+        "lastUpdated": 1796129898758
       },
       "641532809632": {
         "accountId": "641532809632",
@@ -2159,7 +1806,7 @@
               "instanceId": "i-024462cec98c59a39",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.3303769242329937,
+              "cpuUtilization": 1.5772883275155374,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2167,7 +1814,7 @@
               "instanceId": "i-018be8c48e762247c",
               "instanceType": "t2.micro",
               "state": "running",
-              "cpuUtilization": 2.0629143040954157,
+              "cpuUtilization": 2.1283636257766285,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2175,7 +1822,7 @@
               "instanceId": "i-040d5a877aa80819a",
               "instanceType": "t2.small",
               "state": "running",
-              "cpuUtilization": 3.1671698309869902,
+              "cpuUtilization": 4.1003548003345065,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2183,7 +1830,7 @@
               "instanceId": "i-0feaed066644cf979",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.8971159427067594,
+              "cpuUtilization": 1.9154285086390885,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2192,7 +1839,7 @@
             "total": 4,
             "running": 4,
             "stopped": 0,
-            "avgCpu": 2.1143942505055398
+            "avgCpu": 2.43035881556644
           }
         },
         "rds": {
@@ -2201,8 +1848,8 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 35.617654814332695,
-              "databaseConnections": 8.2,
+              "cpuUtilization": 35.65459342737801,
+              "databaseConnections": 2.2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -2210,8 +1857,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 29.22060154395152,
-              "databaseConnections": 74.8,
+              "cpuUtilization": 28.437155847832454,
+              "databaseConnections": 75.8,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2219,8 +1866,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 32.419128179142106,
-            "totalConnections": 83
+            "avgCpu": 32.04587463760523,
+            "totalConnections": 78
           }
         },
         "ecs": {
@@ -2242,7 +1889,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756089
+        "lastUpdated": 1796129898773
       },
       "344385930155": {
         "accountId": "344385930155",
@@ -2254,7 +1901,7 @@
               "instanceId": "i-0ad5ba100338e26e1",
               "instanceType": "t3.small",
               "state": "running",
-              "cpuUtilization": 3.0123769481983036,
+              "cpuUtilization": 2.8539655674542757,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2262,7 +1909,7 @@
               "instanceId": "i-0ad576a83be4eb404",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.585379301759018,
+              "cpuUtilization": 2.385744515770703,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2270,7 +1917,7 @@
               "instanceId": "i-0d354522a790e9897",
               "instanceType": "t2.small",
               "state": "running",
-              "cpuUtilization": 3.3749350460596474,
+              "cpuUtilization": 3.549534823647834,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2278,7 +1925,7 @@
               "instanceId": "i-0cd7b1cffb387ac9f",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.942057170883509,
+              "cpuUtilization": 1.6222832749751888,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2287,7 +1934,7 @@
             "total": 4,
             "running": 4,
             "stopped": 0,
-            "avgCpu": 2.978687116725119
+            "avgCpu": 2.6028820454620005
           }
         },
         "rds": {
@@ -2296,8 +1943,8 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 4.319546553125691,
-              "databaseConnections": 401,
+              "cpuUtilization": 1.0722841037284694,
+              "databaseConnections": 14,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -2305,8 +1952,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 0.9721844586487896,
-              "databaseConnections": 14,
+              "cpuUtilization": 3.1768722388985173,
+              "databaseConnections": 300,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2314,8 +1961,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 2.6458655058872402,
-            "totalConnections": 415
+            "avgCpu": 2.1245781713134932,
+            "totalConnections": 314
           }
         },
         "ecs": {
@@ -2325,19 +1972,19 @@
               "status": "ACTIVE",
               "cpuUtilization": 0,
               "memoryUtilization": 0,
-              "runningTasksCount": 59,
+              "runningTasksCount": 53,
               "servicesCount": 44
             }
           ],
           "summary": {
             "totalClusters": 1,
-            "totalTasks": 59,
+            "totalTasks": 53,
             "totalServices": 44,
             "avgCpu": 0,
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756266
+        "lastUpdated": 1796129899450
       },
       "498273944946": {
         "accountId": "498273944946",
@@ -2349,7 +1996,7 @@
               "instanceId": "i-0c509ae6e98bc6724",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 4.6509000125165105,
+              "cpuUtilization": 4.9020019445833976,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2358,7 +2005,7 @@
             "total": 1,
             "running": 1,
             "stopped": 0,
-            "avgCpu": 4.6509000125165105
+            "avgCpu": 4.9020019445833976
           }
         },
         "rds": {
@@ -2380,7 +2027,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412755974
+        "lastUpdated": 1796129899492
       },
       "896298633834": {
         "accountId": "896298633834",
@@ -2414,7 +2061,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756478
+        "lastUpdated": 1796129899301
       },
       "986996466546": {
         "accountId": "986996466546",
@@ -2448,7 +2095,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756470
+        "lastUpdated": 1796129899302
       },
       "701708342926": {
         "accountId": "701708342926",
@@ -2460,7 +2107,7 @@
               "instanceId": "i-09cbc35641f2741f2",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 15.821414976687487,
+              "cpuUtilization": 6.125383874986433,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2468,7 +2115,7 @@
               "instanceId": "i-09e330c501987df01",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 1.9080413390260582,
+              "cpuUtilization": 2.176793270139648,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2476,7 +2123,7 @@
               "instanceId": "i-093ea1b2f4e28f67b",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.003051751321206,
+              "cpuUtilization": 1.9021714688338307,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2484,7 +2131,7 @@
               "instanceId": "i-0c99d6f3e75ada97a",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 9.568686689252763,
+              "cpuUtilization": 5.403770975483371,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2500,7 +2147,7 @@
               "instanceId": "i-0bf52acd87d311c84",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.9241608273510038,
+              "cpuUtilization": 1.2325023120029053,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2508,7 +2155,7 @@
               "instanceId": "i-0de5ec1265fbfc611",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 1.3390890520742094,
+              "cpuUtilization": 1.3023786735380327,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2516,7 +2163,7 @@
               "instanceId": "i-04a358b7b2aafbe28",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.8014102576675377,
+              "cpuUtilization": 1.3794794789281197,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2524,7 +2171,7 @@
               "instanceId": "i-0c5fc38fbc0fa07a9",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 9.93903134219074,
+              "cpuUtilization": 8.483949610418978,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2532,7 +2179,7 @@
               "instanceId": "i-0f37380b626a34d70",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.8020924054439598,
+              "cpuUtilization": 2.6582949850949755,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2540,7 +2187,7 @@
               "instanceId": "i-02ef2e1ab3fb3ee76",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.076955771565269,
+              "cpuUtilization": 2.8267436731206375,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2549,7 +2196,7 @@
             "total": 11,
             "running": 10,
             "stopped": 1,
-            "avgCpu": 5.018393441258022
+            "avgCpu": 3.349146832254693
           }
         },
         "rds": {
@@ -2557,9 +2204,9 @@
             {
               "dbInstanceIdentifier": "hjer",
               "engine": "oracle-se2",
-              "status": "stopped",
-              "cpuUtilization": 0,
-              "databaseConnections": 0,
+              "status": "available",
+              "cpuUtilization": 5.366272014383059,
+              "databaseConnections": 1,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -2567,17 +2214,17 @@
               "dbInstanceIdentifier": "siga",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 7.814038499933193,
-              "databaseConnections": 320.2,
+              "cpuUtilization": 7.4237026197061695,
+              "databaseConnections": 298.6,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
           ],
           "summary": {
             "total": 2,
-            "available": 1,
-            "avgCpu": 7.814038499933193,
-            "totalConnections": 320.2
+            "available": 2,
+            "avgCpu": 6.394987317044614,
+            "totalConnections": 299.6
           }
         },
         "ecs": {
@@ -2590,7 +2237,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756749
+        "lastUpdated": 1796129899570
       },
       "135717303246": {
         "accountId": "135717303246",
@@ -2602,7 +2249,7 @@
               "instanceId": "i-093ab120fa146cbc6",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.6264752084447913,
+              "cpuUtilization": 3.9626535409001007,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2610,7 +2257,7 @@
               "instanceId": "i-0a8038af3ab93e22e",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.0701740386537484,
+              "cpuUtilization": 5.720577682460092,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2618,7 +2265,7 @@
               "instanceId": "i-000fd3be5d0530830",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 3.0198507213767565,
+              "cpuUtilization": 3.177553713336998,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2626,7 +2273,7 @@
               "instanceId": "i-02c06f2e7a772db7b",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 5.692888479700826,
+              "cpuUtilization": 6.371192384775291,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2634,7 +2281,7 @@
               "instanceId": "i-041e0268b4c0aed17",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 6.0223963034453,
+              "cpuUtilization": 6.709955864002008,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2643,7 +2290,7 @@
             "total": 5,
             "running": 5,
             "stopped": 0,
-            "avgCpu": 4.286356950324285
+            "avgCpu": 5.188386637094898
           }
         },
         "rds": {
@@ -2652,8 +2299,8 @@
               "dbInstanceIdentifier": "siga",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 4.078544131964966,
-              "databaseConnections": 114,
+              "cpuUtilization": 4.108282642268293,
+              "databaseConnections": 115.4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2661,8 +2308,8 @@
           "summary": {
             "total": 1,
             "available": 1,
-            "avgCpu": 4.078544131964966,
-            "totalConnections": 114
+            "avgCpu": 4.108282642268293,
+            "totalConnections": 115.4
           }
         },
         "ecs": {
@@ -2675,7 +2322,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756736
+        "lastUpdated": 1796129899973
       },
       "032880538196": {
         "accountId": "032880538196",
@@ -2687,7 +2334,7 @@
               "instanceId": "i-0c06dffd64bf16529",
               "instanceType": "t3.small",
               "state": "running",
-              "cpuUtilization": 2.1287737121477015,
+              "cpuUtilization": 1.8589130002415652,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2695,7 +2342,7 @@
               "instanceId": "i-055412f53285de76f",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.832685974427992,
+              "cpuUtilization": 2.6311562498835404,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2703,7 +2350,7 @@
               "instanceId": "i-01b463578fef25f6c",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.794866189185899,
+              "cpuUtilization": 2.762319551979916,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2711,7 +2358,7 @@
               "instanceId": "i-0555e2f901f2b49cb",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.631555095630102,
+              "cpuUtilization": 3.0125945127655434,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2719,7 +2366,7 @@
               "instanceId": "i-039e5444223d49f63",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.693473334985924,
+              "cpuUtilization": 2.6181557118325887,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2727,7 +2374,7 @@
               "instanceId": "i-007b5da165b29bdeb",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.4098620459274365,
+              "cpuUtilization": 4.728729820431488,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2735,7 +2382,7 @@
               "instanceId": "i-0259e8bb2f55f02e9",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 4.579703507573173,
+              "cpuUtilization": 6.151865463760124,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2743,7 +2390,7 @@
               "instanceId": "i-0f7f69f9596b6d291",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 78.44095214983338,
+              "cpuUtilization": 9.01481865015616,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2751,7 +2398,7 @@
               "instanceId": "i-0e7170cfbb1b69279",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 4.5218673440059165,
+              "cpuUtilization": 5.615876597583022,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2759,7 +2406,7 @@
               "instanceId": "i-0b9fbed4410843ca0",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 5.42016894545152,
+              "cpuUtilization": 6.9532402047155975,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2768,7 +2415,7 @@
             "total": 10,
             "running": 10,
             "stopped": 0,
-            "avgCpu": 10.945390829916905
+            "avgCpu": 4.534766976334955
           }
         },
         "rds": {
@@ -2777,8 +2424,8 @@
               "dbInstanceIdentifier": "siga",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 5.185419264106856,
-              "databaseConnections": 295.4,
+              "cpuUtilization": 4.526943177942788,
+              "databaseConnections": 283.2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2786,8 +2433,8 @@
           "summary": {
             "total": 1,
             "available": 1,
-            "avgCpu": 5.185419264106856,
-            "totalConnections": 295.4
+            "avgCpu": 4.526943177942788,
+            "totalConnections": 283.2
           }
         },
         "ecs": {
@@ -2800,7 +2447,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412756810
+        "lastUpdated": 1796129900062
       },
       "839026370246": {
         "accountId": "839026370246",
@@ -2812,7 +2459,7 @@
               "instanceId": "i-058df7b563aed4f8a",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 7.5275780171391125,
+              "cpuUtilization": 4.084614758318723,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2820,7 +2467,7 @@
               "instanceId": "i-02935b080788fb60a",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.112149950762941,
+              "cpuUtilization": 2.5666135889639485,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2828,7 +2475,7 @@
               "instanceId": "i-0d27a1bd3baf5618d",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 4.551153316851395,
+              "cpuUtilization": 2.4751313802269226,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2836,7 +2483,7 @@
               "instanceId": "i-02d41448ec0cda583",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 4.463744506603679,
+              "cpuUtilization": 2.7765045595295406,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2844,7 +2491,7 @@
               "instanceId": "i-07cb3183ff8152f7a",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.8707220152769855,
+              "cpuUtilization": 2.1246714618265465,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2852,7 +2499,7 @@
               "instanceId": "i-0e178d02ef2f46d26",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 9.396431496640115,
+              "cpuUtilization": 6.6396025495583055,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2860,7 +2507,7 @@
               "instanceId": "i-0fdc2a5d5167e3e37",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 7.119582992358362,
+              "cpuUtilization": 8.405112220814345,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2868,7 +2515,7 @@
               "instanceId": "i-0a25f0f1a2a8319f8",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 6.587272342051531,
+              "cpuUtilization": 3.921998998865874,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2876,7 +2523,7 @@
               "instanceId": "i-03715434466de3c57",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.4062924053112704,
+              "cpuUtilization": 2.635674453217616,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2884,7 +2531,7 @@
               "instanceId": "i-0468e5359f7b87542",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.6243883701040223,
+              "cpuUtilization": 2.535991868420792,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2893,7 +2540,7 @@
             "total": 10,
             "running": 10,
             "stopped": 0,
-            "avgCpu": 4.96593154130994
+            "avgCpu": 3.8165915839742617
           }
         },
         "rds": {
@@ -2902,8 +2549,8 @@
               "dbInstanceIdentifier": "htolima",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 5.509270574584503,
-              "databaseConnections": 0,
+              "cpuUtilization": 4.5127585919277875,
+              "databaseConnections": 1,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -2911,8 +2558,8 @@
               "dbInstanceIdentifier": "siga",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 9.995143930784353,
-              "databaseConnections": 355,
+              "cpuUtilization": 8.77375,
+              "databaseConnections": 334.8,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -2920,8 +2567,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 7.752207252684428,
-            "totalConnections": 355
+            "avgCpu": 6.643254295963894,
+            "totalConnections": 335.8
           }
         },
         "ecs": {
@@ -2934,7 +2581,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412757250
+        "lastUpdated": 1796129900080
       },
       "631729062535": {
         "accountId": "631729062535",
@@ -2946,7 +2593,7 @@
               "instanceId": "i-0300c33c5c5b2785f",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.4376163082760312,
+              "cpuUtilization": 1.5577981459072285,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2954,7 +2601,7 @@
               "instanceId": "i-035deecfcdd55e2d9",
               "instanceType": "t2.micro",
               "state": "running",
-              "cpuUtilization": 2.7541257605942215,
+              "cpuUtilization": 2.6013064063705573,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2962,7 +2609,7 @@
               "instanceId": "i-06dc68bcda3ca5b87",
               "instanceType": "t2.small",
               "state": "running",
-              "cpuUtilization": 3.646119287893977,
+              "cpuUtilization": 5.46400202603492,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -2970,7 +2617,7 @@
               "instanceId": "i-00687bd8210e00782",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.9975944542315998,
+              "cpuUtilization": 1.9466400732270452,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -2979,7 +2626,7 @@
             "total": 4,
             "running": 4,
             "stopped": 0,
-            "avgCpu": 2.4588639527489575
+            "avgCpu": 2.892436662884937
           }
         },
         "rds": {
@@ -2988,8 +2635,8 @@
               "dbInstanceIdentifier": "invictus-instance-db",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 28.563536532180677,
-              "databaseConnections": 82.4,
+              "cpuUtilization": 27.424610748806984,
+              "databaseConnections": 71.8,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -2997,8 +2644,8 @@
               "dbInstanceIdentifier": "invictus-instance-db-reader",
               "engine": "aurora-mysql",
               "status": "available",
-              "cpuUtilization": 28.55868504323979,
-              "databaseConnections": 7,
+              "cpuUtilization": 27.7720784122755,
+              "databaseConnections": 3.4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
@@ -3006,8 +2653,8 @@
           "summary": {
             "total": 2,
             "available": 2,
-            "avgCpu": 28.561110787710234,
-            "totalConnections": 89.4
+            "avgCpu": 27.598344580541244,
+            "totalConnections": 75.2
           }
         },
         "ecs": {
@@ -3029,7 +2676,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412757231
+        "lastUpdated": 1796129900075
       },
       "427359219874": {
         "accountId": "427359219874",
@@ -3063,7 +2710,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412757074
+        "lastUpdated": 1796129899862
       },
       "981890057366": {
         "accountId": "981890057366",
@@ -3097,7 +2744,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412757117
+        "lastUpdated": 1796129900301
       },
       "791595947316": {
         "accountId": "791595947316",
@@ -3131,7 +2778,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412757146
+        "lastUpdated": 1796129900303
       },
       "297524569881": {
         "accountId": "297524569881",
@@ -3165,7 +2812,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412757671
+        "lastUpdated": 1796129900303
       },
       "617287376123": {
         "accountId": "617287376123",
@@ -3174,18 +2821,10 @@
         "ec2": {
           "instances": [
             {
-              "instanceId": "i-03aa5d96474d3f2f3",
-              "instanceType": "t3.xlarge",
-              "state": "stopped",
-              "cpuUtilization": 0,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
               "instanceId": "i-09594d6933a1468b6",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 9.95302475387012,
+              "cpuUtilization": 14.344823590791037,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3193,7 +2832,7 @@
               "instanceId": "i-08710a846a40b095c",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 0.3962463126843657,
+              "cpuUtilization": 4.645546836532299,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3201,7 +2840,7 @@
               "instanceId": "i-029e3bde12ee3e4a8",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 4.150399681847203,
+              "cpuUtilization": 2.4038888888888885,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3209,7 +2848,7 @@
               "instanceId": "i-09c9d0a1bdd7f246c",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 1.445334228877055,
+              "cpuUtilization": 1.4261521174495648,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3217,7 +2856,7 @@
               "instanceId": "i-03150299520401112",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 4.168810101223218,
+              "cpuUtilization": 3.4294300457226217,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3225,7 +2864,7 @@
               "instanceId": "i-0f9b00411e09ca02c",
               "instanceType": "m6i.2xlarge",
               "state": "running",
-              "cpuUtilization": 34.2105122880904,
+              "cpuUtilization": 41.05353148373974,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3233,7 +2872,7 @@
               "instanceId": "i-067e6e27327f9ddb7",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 3.2308137234731165,
+              "cpuUtilization": 3.0344447689837963,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3241,15 +2880,7 @@
               "instanceId": "i-008869ab44edb478d",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.9337226779891314,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
-              "instanceId": "i-038924b0879ddc638",
-              "instanceType": "m4.xlarge",
-              "state": "stopped",
-              "cpuUtilization": 0,
+              "cpuUtilization": 3.5969318102805574,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3265,7 +2896,7 @@
               "instanceId": "i-0ace8fbbc2407d95b",
               "instanceType": "m4.large",
               "state": "running",
-              "cpuUtilization": 98.8387598533573,
+              "cpuUtilization": 98.89500922130185,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3273,7 +2904,7 @@
               "instanceId": "i-01df6d94adabe1b3c",
               "instanceType": "c6a.8xlarge",
               "state": "running",
-              "cpuUtilization": 2.5461966965614056,
+              "cpuUtilization": 1.4509497908462727,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3281,15 +2912,15 @@
               "instanceId": "i-0979da68d46bd81ba",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.6345412880380317,
+              "cpuUtilization": 2.865252320465071,
               "networkIn": 0,
               "networkOut": 0
             },
             {
               "instanceId": "i-0cdc8c507fdc78bce",
               "instanceType": "c5.2xlarge",
-              "state": "stopped",
-              "cpuUtilization": 0,
+              "state": "running",
+              "cpuUtilization": 0.2861188432369364,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3297,7 +2928,7 @@
               "instanceId": "i-072fa1cf768b14a3e",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 49.57069339692532,
+              "cpuUtilization": 49.31417237605987,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3305,7 +2936,7 @@
               "instanceId": "i-08129683edfbf88a9",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 2.915322319871784,
+              "cpuUtilization": 3.213898380522379,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3313,7 +2944,7 @@
               "instanceId": "i-08e189ed45370f427",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 2.8425675628559066,
+              "cpuUtilization": 2.5903946327477816,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3321,7 +2952,7 @@
               "instanceId": "i-035ca36bf48c8b231",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 3.787815767339316,
+              "cpuUtilization": 4.3402345375861175,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3329,7 +2960,7 @@
               "instanceId": "i-0ac1a9bd5811142d3",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 5.154894071224781,
+              "cpuUtilization": 3.3449595737473694,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3337,15 +2968,7 @@
               "instanceId": "i-0a0cede5d3e7231b3",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.7935893977986237,
-              "networkIn": 0,
-              "networkOut": 0
-            },
-            {
-              "instanceId": "i-0aa9c4457d7faad80",
-              "instanceType": "c5.xlarge",
-              "state": "running",
-              "cpuUtilization": 0.23208333333333325,
+              "cpuUtilization": 3.9753508000095272,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3353,7 +2976,7 @@
               "instanceId": "i-0a99919e53c838890",
               "instanceType": "c5.4xlarge",
               "state": "running",
-              "cpuUtilization": 9.758289375732627,
+              "cpuUtilization": 5.846141324577633,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3361,16 +2984,32 @@
               "instanceId": "i-03292d22f40957221",
               "instanceType": "m4.xlarge",
               "state": "running",
-              "cpuUtilization": 11.726974037880776,
+              "cpuUtilization": 2.563949637737869,
+              "networkIn": 0,
+              "networkOut": 0
+            },
+            {
+              "instanceId": "i-0fbefe783d8eeb391",
+              "instanceType": "c5.xlarge",
+              "state": "running",
+              "cpuUtilization": 0.18833757736901954,
+              "networkIn": 0,
+              "networkOut": 0
+            },
+            {
+              "instanceId": "i-022fc006943a632f1",
+              "instanceType": "c5.2xlarge",
+              "state": "running",
+              "cpuUtilization": 18.173532929661413,
               "networkIn": 0,
               "networkOut": 0
             }
           ],
           "summary": {
-            "total": 24,
-            "running": 20,
-            "stopped": 4,
-            "avgCpu": 12.714529543448691
+            "total": 23,
+            "running": 22,
+            "stopped": 1,
+            "avgCpu": 12.317411431284437
           }
         },
         "rds": {
@@ -3388,8 +3027,8 @@
               "dbInstanceIdentifier": "hgana",
               "engine": "oracle-se2",
               "status": "available",
-              "cpuUtilization": 1.703744884993044,
-              "databaseConnections": 0,
+              "cpuUtilization": 1.6657961353600559,
+              "databaseConnections": 1,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -3397,8 +3036,8 @@
               "dbInstanceIdentifier": "redex-db2",
               "engine": "sqlserver-se",
               "status": "available",
-              "cpuUtilization": 7.579707903475905,
-              "databaseConnections": 35,
+              "cpuUtilization": 6.905229465530402,
+              "databaseConnections": 33.6,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -3406,8 +3045,8 @@
               "dbInstanceIdentifier": "siga",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 9.757916666666667,
-              "databaseConnections": 1024.8,
+              "cpuUtilization": 9.934073749345048,
+              "databaseConnections": 961,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -3415,7 +3054,7 @@
               "dbInstanceIdentifier": "vigia",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 4.630471481783166,
+              "cpuUtilization": 4.773514882182985,
               "databaseConnections": 1,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -3424,8 +3063,8 @@
           "summary": {
             "total": 5,
             "available": 4,
-            "avgCpu": 5.917960234229696,
-            "totalConnections": 1060.8
+            "avgCpu": 5.819653558104623,
+            "totalConnections": 996.6
           }
         },
         "ecs": {
@@ -3438,7 +3077,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412758179
+        "lastUpdated": 1796129900753
       },
       "493947253495": {
         "accountId": "493947253495",
@@ -3450,7 +3089,7 @@
               "instanceId": "i-09e1e3b6d14b48be4",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 3.3034471687546203,
+              "cpuUtilization": 2.748456562325338,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3458,7 +3097,7 @@
               "instanceId": "i-0733268addfec01ff",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 3.0051643856665042,
+              "cpuUtilization": 6.831897915828481,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3466,7 +3105,7 @@
               "instanceId": "i-0f7ad1fbb640a0804",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.816864280111918,
+              "cpuUtilization": 4.723297200729948,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3474,7 +3113,7 @@
               "instanceId": "i-06df0f77d2b379e4a",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 1.3183275000972206,
+              "cpuUtilization": 1.2911113891256172,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3482,7 +3121,7 @@
               "instanceId": "i-058450dca3b54494b",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 6.453655828148607,
+              "cpuUtilization": 8.050698960841627,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3490,7 +3129,7 @@
               "instanceId": "i-027b2398b27787e4a",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 8.955093520359895,
+              "cpuUtilization": 8.121132777804577,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3498,7 +3137,7 @@
               "instanceId": "i-07dd12466f15b4b27",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 9.4939358472588,
+              "cpuUtilization": 7.176487022659963,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3514,7 +3153,7 @@
               "instanceId": "i-04b6a0649e05b8f81",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.1595137500241717,
+              "cpuUtilization": 1.855986173105612,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3522,7 +3161,7 @@
               "instanceId": "i-0fd38920373249933",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.5051493520109642,
+              "cpuUtilization": 3.474709865484382,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3530,7 +3169,7 @@
               "instanceId": "i-02ba6bdc2f0c78133",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.7848888311218456,
+              "cpuUtilization": 2.1611183770656854,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3538,7 +3177,7 @@
               "instanceId": "i-099bf194f0b621876",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 8.440491821912762,
+              "cpuUtilization": 11.452494664180238,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -3547,7 +3186,7 @@
             "total": 12,
             "running": 11,
             "stopped": 1,
-            "avgCpu": 4.839684753224302
+            "avgCpu": 5.2624900826501335
           }
         },
         "rds": {
@@ -3555,8 +3194,8 @@
             {
               "dbInstanceIdentifier": "hcauca",
               "engine": "oracle-se2",
-              "status": "stopped",
-              "cpuUtilization": 0,
+              "status": "available",
+              "cpuUtilization": 5.509873192015517,
               "databaseConnections": 0,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -3565,8 +3204,8 @@
               "dbInstanceIdentifier": "siga3",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 3.2029840339040696,
-              "databaseConnections": 82.2,
+              "cpuUtilization": 3.7379648411553354,
+              "databaseConnections": 76.4,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -3574,17 +3213,17 @@
               "dbInstanceIdentifier": "siga7",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 11.06866777299944,
-              "databaseConnections": 329.6,
+              "cpuUtilization": 23.230833333333333,
+              "databaseConnections": 322.2,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
           ],
           "summary": {
             "total": 3,
-            "available": 2,
-            "avgCpu": 7.135825903451755,
-            "totalConnections": 411.8
+            "available": 3,
+            "avgCpu": 10.82622378883473,
+            "totalConnections": 398.6
           }
         },
         "ecs": {
@@ -3597,7 +3236,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412758103
+        "lastUpdated": 1796129900629
       },
       "410435420643": {
         "accountId": "410435420643",
@@ -3609,7 +3248,7 @@
               "instanceId": "i-04053f53f0d8d10fe",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 1.3899299127727525,
+              "cpuUtilization": 0.9973562533502306,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3617,7 +3256,7 @@
               "instanceId": "i-002e3676674530eb7",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.238504826578982,
+              "cpuUtilization": 1.5734998080171148,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3625,7 +3264,7 @@
               "instanceId": "i-008d66e40e23e8417",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.694964933412739,
+              "cpuUtilization": 3.541648436775976,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3633,7 +3272,7 @@
               "instanceId": "i-05c37243445ad58b1",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.805460660455468,
+              "cpuUtilization": 3.354772121714474,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3641,7 +3280,7 @@
               "instanceId": "i-050d19d504d100fba",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.9759916940506876,
+              "cpuUtilization": 2.905300281239508,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3649,7 +3288,7 @@
               "instanceId": "i-0ee8da614554d789b",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 6.0343692527138355,
+              "cpuUtilization": 3.5286656132688305,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3665,7 +3304,7 @@
               "instanceId": "i-0c55dcd3b92b94c85",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 8.550850773758292,
+              "cpuUtilization": 7.790638321430549,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3673,7 +3312,7 @@
               "instanceId": "i-01fca6f54f72d9518",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.195644100649121,
+              "cpuUtilization": 2.253283685859445,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3681,7 +3320,7 @@
               "instanceId": "i-0695500202ade4a8c",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.169211720781658,
+              "cpuUtilization": 2.854445068986651,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -3690,7 +3329,7 @@
             "total": 10,
             "running": 9,
             "stopped": 1,
-            "avgCpu": 3.7838808750192823
+            "avgCpu": 3.1999566211825314
           }
         },
         "rds": {
@@ -3698,9 +3337,9 @@
             {
               "dbInstanceIdentifier": "hhuila",
               "engine": "oracle-se2",
-              "status": "stopped",
-              "cpuUtilization": 0,
-              "databaseConnections": 0,
+              "status": "available",
+              "cpuUtilization": 5.2433879754045405,
+              "databaseConnections": 1,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -3708,17 +3347,17 @@
               "dbInstanceIdentifier": "siga",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 5.82633572982124,
-              "databaseConnections": 307.4,
+              "cpuUtilization": 3.179327373301938,
+              "databaseConnections": 292,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
           ],
           "summary": {
             "total": 2,
-            "available": 1,
-            "avgCpu": 5.82633572982124,
-            "totalConnections": 307.4
+            "available": 2,
+            "avgCpu": 4.2113576743532395,
+            "totalConnections": 293
           }
         },
         "ecs": {
@@ -3731,7 +3370,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412758091
+        "lastUpdated": 1796129901164
       },
       "071180301341": {
         "accountId": "071180301341",
@@ -3743,7 +3382,7 @@
               "instanceId": "i-0582d5ea85c5b14ab",
               "instanceType": "r6i.xlarge",
               "state": "running",
-              "cpuUtilization": 0.6995833333333333,
+              "cpuUtilization": 0.8344763496770451,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3751,7 +3390,7 @@
               "instanceId": "i-0e1975915469488bc",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.72488737196097,
+              "cpuUtilization": 2.5238742290386753,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3759,7 +3398,7 @@
               "instanceId": "i-0f021e46f8a7b99ee",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 14.761761894152407,
+              "cpuUtilization": 9.780353323849363,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3775,7 +3414,7 @@
               "instanceId": "i-02875d5a51e45889c",
               "instanceType": "t3.large",
               "state": "running",
-              "cpuUtilization": 9.10917534361609,
+              "cpuUtilization": 7.192587476207477,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3783,7 +3422,7 @@
               "instanceId": "i-0dd92097b7d966e5e",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 4.335155764523163,
+              "cpuUtilization": 2.7063171257432725,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3791,7 +3430,7 @@
               "instanceId": "i-06c05bc47b2b82e6d",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 7.3274373791764065,
+              "cpuUtilization": 2.6519473285654658,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3799,7 +3438,7 @@
               "instanceId": "i-074cedc1075fac1d5",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.9365336184201833,
+              "cpuUtilization": 4.1636640144763994,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3807,7 +3446,7 @@
               "instanceId": "i-04afe73545df0848b",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 2.0166454664956825,
+              "cpuUtilization": 2.959689536315972,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3815,7 +3454,7 @@
               "instanceId": "i-0e701470cd24b7cd2",
               "instanceType": "t3.xlarge",
               "state": "running",
-              "cpuUtilization": 1.9371769515825992,
+              "cpuUtilization": 2.105978313534827,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3823,7 +3462,7 @@
               "instanceId": "i-0a9ce03d79d347fd4",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 3.348544763695612,
+              "cpuUtilization": 3.430655090372795,
               "networkIn": 0,
               "networkOut": 0
             },
@@ -3831,7 +3470,7 @@
               "instanceId": "i-0cc130cae13dc25f4",
               "instanceType": "t3.medium",
               "state": "running",
-              "cpuUtilization": 2.5573980999662322,
+              "cpuUtilization": 2.393647731329392,
               "networkIn": 0,
               "networkOut": 0
             }
@@ -3840,7 +3479,7 @@
             "total": 12,
             "running": 11,
             "stopped": 1,
-            "avgCpu": 4.704936362447517
+            "avgCpu": 3.703926410828245
           }
         },
         "rds": {
@@ -3848,8 +3487,8 @@
             {
               "dbInstanceIdentifier": "hsanta",
               "engine": "oracle-se2",
-              "status": "stopped",
-              "cpuUtilization": 0,
+              "status": "available",
+              "cpuUtilization": 5.246110669908011,
               "databaseConnections": 0,
               "freeableMemory": 0,
               "freeStorageSpace": 0
@@ -3858,8 +3497,8 @@
               "dbInstanceIdentifier": "siga3",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 4.685431530643982,
-              "databaseConnections": 88.4,
+              "cpuUtilization": 4.212610543413669,
+              "databaseConnections": 65,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             },
@@ -3867,17 +3506,17 @@
               "dbInstanceIdentifier": "siga7",
               "engine": "oracle-ee",
               "status": "available",
-              "cpuUtilization": 10.223785079323633,
-              "databaseConnections": 316.4,
+              "cpuUtilization": 5.561994052408039,
+              "databaseConnections": 298.6,
               "freeableMemory": 0,
               "freeStorageSpace": 0
             }
           ],
           "summary": {
             "total": 3,
-            "available": 2,
-            "avgCpu": 7.454608304983807,
-            "totalConnections": 404.79999999999995
+            "available": 3,
+            "avgCpu": 5.006905088576573,
+            "totalConnections": 363.6
           }
         },
         "ecs": {
@@ -3890,7 +3529,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412758134
+        "lastUpdated": 1796129901181
       },
       "068830314423": {
         "accountId": "068830314423",
@@ -3924,7 +3563,7 @@
             "avgMemory": 0
           }
         },
-        "lastUpdated": 1794412758319
+        "lastUpdated": 1796129901129
       }
     }
   }

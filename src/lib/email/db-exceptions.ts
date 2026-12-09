@@ -134,13 +134,19 @@ function nameMatchesPattern(name: string, pattern: string): boolean {
  * Returns both the filtered list and the excluded names.
  * If `isWeekend` is true, weekend-exempt DBs are also excluded from "missing" counts.
  * Optionally accepts getAccountName/getAccountId to include account info and enable
- * account-scoped exception matching.
+ * account-scoped exception matching, and getClusterName so patterns can match
+ * Aurora/DocumentDB clusters by the name shown in the informe.
  *
  * Account matching rules:
- * - If an exception has account_id = NULL, it applies to ALL accounts (global).
- * - If an exception has a specific account_id, it only applies to DBs in that account.
- * - A global exception (account_id = NULL) is overridden by a more specific one
- *   (account_id = specific) for that account.
+ * - If an exception has no account_id and no account_name, it applies to ALL accounts (global).
+ * - If an exception has account_id, it only applies to DBs in that account (by ID).
+ * - If it has no account_id but has account_name, it only applies to DBs in that account (by name).
+ *
+ * Name matching rules (case-insensitive substring):
+ * - First against the DB instance name; if none matches, against the cluster name
+ *   (the informe displays the cluster name for cluster members, so exceptions
+ *   must work with the name the user sees).
+ * - A DB excluded via its cluster name is listed with the cluster name.
  */
 export async function filterExcludedDatabases<T>(
   items: T[],
@@ -148,6 +154,7 @@ export async function filterExcludedDatabases<T>(
   isWeekend?: boolean,
   getAccountName?: (item: T) => string,
   getAccountId?: (item: T) => string,
+  getClusterName?: (item: T) => string,
 ): Promise<{
   included: T[];
   excluded: T[];
@@ -158,7 +165,6 @@ export async function filterExcludedDatabases<T>(
   excludedPermanentItems: Array<{ name: string; account: string; reason: string }>;
 }> {
   const allExceptions = await getDbExceptionList();
-  const weekendPatterns = await getWeekendExemptPatterns();
   const included: T[] = [];
   const excluded: T[] = [];
   const excludedNames: string[] = [];
@@ -167,26 +173,36 @@ export async function filterExcludedDatabases<T>(
   const excludedWeekendItems: Array<{ name: string; account: string; reason: string }> = [];
   const excludedPermanentItems: Array<{ name: string; account: string; reason: string }> = [];
 
+  // ¿La excepción aplica al elemento? (alcance por cuenta)
+  const accountMatches = (exc: { accountId: string | null; accountName: string | null }, itemAccountId: string, itemAccountName: string): boolean => {
+    if (exc.accountId) {
+      // account_id específico: solo esa cuenta (si la del elemento es desconocida, aplica)
+      return !itemAccountId || exc.accountId === itemAccountId;
+    }
+    if (exc.accountName) {
+      // sin account_id pero con account_name: solo esa cuenta por nombre
+      return !itemAccountName || exc.accountName.toLowerCase() === itemAccountName.toLowerCase();
+    }
+    return true; // sin cuenta → global (todas las cuentas)
+  };
+
   for (const item of items) {
     const name = getName(item).toLowerCase();
     const displayName = getName(item);
+    const clusterName = getClusterName ? (getClusterName(item) || "").toLowerCase() : "";
+    const clusterDisplayName = getClusterName ? getClusterName(item) || "" : "";
     const accountName = getAccountName ? getAccountName(item) : "No identificada";
     const accountId = getAccountId ? getAccountId(item) : "";
     let isExcluded = false;
     let excludeReason = "";
     let excludedAsWeekend = false;
+    let excludedDisplayName = displayName;
 
+    // Paso 1: patrones contra el nombre de la instancia
     for (const exc of allExceptions) {
       const pat = exc.pattern.toLowerCase();
       if (!nameMatchesPattern(name, pat)) continue;
-
-      // Check account scope:
-      // - exc.accountId = null → applies to ALL accounts (global exception)
-      // - exc.accountId = specific → only applies to DBs in that account
-      if (exc.accountId && accountId && exc.accountId !== accountId) {
-        // This exception is for a different account — skip it
-        continue;
-      }
+      if (!accountMatches(exc, accountId, accountName)) continue;
 
       // Weekend-exempt DBs: only exclude on weekends, include on weekdays
       if (exc.weekendExempt && !isWeekend) {
@@ -201,24 +217,50 @@ export async function filterExcludedDatabases<T>(
       break;
     }
 
-    // Track weekend-exempt DBs (for display purposes on weekdays)
+    // Paso 2: patrones contra el nombre del cluster (lo que muestra el informe
+    // para miembros de cluster Aurora/DocumentDB). Solo si el nombre de la
+    // instancia no matcheó ninguna excepción.
+    if (!isExcluded && clusterName) {
+      for (const exc of allExceptions) {
+        const pat = exc.pattern.toLowerCase();
+        if (!nameMatchesPattern(clusterName, pat)) continue;
+        if (!accountMatches(exc, accountId, accountName)) continue;
+        if (exc.weekendExempt && !isWeekend) continue;
+
+        isExcluded = true;
+        excludeReason = exc.reason || "";
+        excludedAsWeekend = !!exc.weekendExempt;
+        // Listar con el nombre del cluster: es el nombre con el que el
+        // usuario ve la BD en el informe y configura la excepción
+        excludedDisplayName = clusterDisplayName;
+        break;
+      }
+    }
+
+    // Track weekend-exempt DBs (for display purposes on weekdays).
+    // Mismo alcance por cuenta que la exclusión: sin esto, una BD cuyo nombre
+    // (o cluster) contenga un patrón weekend de OTRA cuenta quedaría marcada
+    // OK sin backup los fines de semana.
     if (!isExcluded) {
-      for (const pat of weekendPatterns) {
-        if (nameMatchesPattern(name, pat)) {
-          weekendExemptNames.push(displayName);
-          break;
-        }
+      for (const exc of allExceptions) {
+        if (!exc.weekendExempt) continue;
+        const pat = exc.pattern.toLowerCase();
+        const matches = nameMatchesPattern(name, pat) || (clusterName && nameMatchesPattern(clusterName, pat));
+        if (!matches) continue;
+        if (!accountMatches(exc, accountId, accountName)) continue;
+        weekendExemptNames.push(displayName);
+        break;
       }
     }
 
     if (isExcluded) {
       excluded.push(item);
-      excludedNames.push(displayName);
-      excludedReasons.set(displayName, excludeReason);
+      excludedNames.push(excludedDisplayName);
+      excludedReasons.set(excludedDisplayName, excludeReason);
       if (excludedAsWeekend) {
-        excludedWeekendItems.push({ name: displayName, account: accountName, reason: excludeReason });
+        excludedWeekendItems.push({ name: excludedDisplayName, account: accountName, reason: excludeReason });
       } else {
-        excludedPermanentItems.push({ name: displayName, account: accountName, reason: excludeReason });
+        excludedPermanentItems.push({ name: excludedDisplayName, account: accountName, reason: excludeReason });
       }
     } else {
       included.push(item);

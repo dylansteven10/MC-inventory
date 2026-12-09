@@ -21,12 +21,22 @@ export async function getAWSLambdaInventory(account: AWSAccount) {
       credentials,
     });
 
-    // List all functions
-    const functionsData = await client.send(new ListFunctionsCommand({}));
+    // List all functions (paginado: Lambda devuelve hasta 50 por página —
+    // sin recorrer el marcador las funciones de más allá de la página 1
+    // desaparecían del inventario)
+    const functionSummaries: any[] = [];
+    let lambdaMarker: string | undefined;
+    do {
+      const functionsData = await client.send(
+        new ListFunctionsCommand({ Marker: lambdaMarker }),
+      );
+      functionSummaries.push(...(functionsData.Functions || []));
+      lambdaMarker = functionsData.NextMarker;
+    } while (lambdaMarker);
 
     const inventory: any[] = [];
 
-    for (const functionSummary of functionsData.Functions || []) {
+    for (const functionSummary of functionSummaries) {
       try {
         // Get detailed function info
         const functionData = await client.send(
@@ -55,7 +65,7 @@ export async function getAWSLambdaInventory(account: AWSAccount) {
         }
 
         inventory.push({
-          uniqueKey: `AWS-${account.id}-LAMBDA-${func.FunctionName}`,
+          uniqueKey: `AWS-${account.id}-LAMBDA-${account.region}-${func.FunctionName}`,
           provider: "AWS",
           accountName: account.name,
           accountId: account.id,

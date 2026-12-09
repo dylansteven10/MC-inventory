@@ -29,6 +29,16 @@ type CommandTarget = {
   accountName: string;
   name: string;
   osType: OsType;
+  // Región de la instancia: el API la usa para crear el cliente SSM correcto
+  // (cuentas multi-región como invictus-antioquia tienen EC2 en us-west-2).
+  region?: string;
+};
+
+// Servidor EC2 que NO es ejecutable por SSM: se lista deshabilitado con su
+// motivo para que sea evidente por qué no aparece como target.
+type BlockedServer = CommandTarget & {
+  reason: "no-ssm" | "stopped";
+  status: string;
 };
 
 type CommandResult = {
@@ -142,6 +152,7 @@ export default function CommandCenter() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersRef = useRef<HTMLDivElement | null>(null);
   const [onlyRunning, setOnlyRunning] = useState(true);
+  const [showBlocked, setShowBlocked] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [command, setCommand] = useState("hostname");
   const [running, setRunning] = useState(false);
@@ -185,7 +196,25 @@ export default function CommandCenter() {
       accountName: item.accountName,
       name: item.name || item.id,
       osType: getOsType(item),
+      region: item.region,
     }));
+  }, [inventory]);
+
+  // EC2 que quedan fuera del listado ejecutable (sin agente SSM administrado
+  // o detenidos). Con «Mostrar sin SSM» se listan deshabilitados con su motivo.
+  const blockedServers = useMemo(() => {
+    return inventory
+      .filter((item) => item.provider === "AWS" && item.service === "EC2" && item.id && !item.ssmManaged)
+      .map((item): BlockedServer => ({
+        instanceId: item.id,
+        accountId: item.accountId,
+        accountName: item.accountName,
+        name: item.name || item.id,
+        osType: getOsType(item),
+        reason: (item.status || "").toLowerCase() === "running" ? "no-ssm" : "stopped",
+        status: item.status || "UNKNOWN",
+        region: item.region,
+      }));
   }, [inventory]);
 
   const accounts = useMemo(() => {
@@ -265,6 +294,23 @@ export default function CommandCenter() {
     });
   }, [inventory, onlyRunning, osType, query, runnableServers, selectedAccounts]);
 
+  // Sin SSM visibles: mismos filtros de búsqueda/OS/cuenta, pero ignora
+  // «Solo running» — el motivo de exclusión ya se muestra en la fila.
+  const filteredBlockedServers = useMemo(() => {
+    if (!showBlocked) return [];
+    const needle = query.trim().toLowerCase();
+
+    return blockedServers.filter((server) => {
+      if (server.osType !== osType) return false;
+      if (selectedAccounts.size > 0 && !selectedAccounts.has(server.accountName)) return false;
+      if (!needle) return true;
+
+      return [server.name, server.instanceId, server.accountId, server.accountName].some((value) =>
+        value.toLowerCase().includes(needle),
+      );
+    });
+  }, [blockedServers, osType, query, selectedAccounts, showBlocked]);
+
   const selectedTargets = useMemo(() => {
     return filteredServers.filter((server) => selected.has(targetKey(server)));
   }, [filteredServers, selected]);
@@ -281,8 +327,9 @@ export default function CommandCenter() {
       linux,
       windows,
       accounts: accounts.length,
+      blocked: blockedServers.length,
     };
-  }, [accounts.length, runnableServers]);
+  }, [accounts.length, blockedServers, runnableServers]);
 
   function toggleTarget(server: CommandTarget) {
     setSelected((current) => {
@@ -423,11 +470,12 @@ export default function CommandCenter() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           <Metric label="Targets SSM" value={stats.total} />
           <Metric label="Linux" value={stats.linux} />
           <Metric label="Windows" value={stats.windows} />
           <Metric label="Cuentas" value={stats.accounts} />
+          <Metric label="Sin SSM" value={stats.blocked} />
         </div>
       </header>
 
@@ -440,6 +488,9 @@ export default function CommandCenter() {
                   <h2 className="font-semibold text-[var(--text-primary)]">Targets</h2>
                   <p className="text-xs text-[var(--text-secondary)]">
                     {selectedTargets.length} seleccionados de {filteredServers.length} visibles
+                    {showBlocked && filteredBlockedServers.length > 0
+                      ? ` · ${filteredBlockedServers.length} sin SSM (no ejecutables)`
+                      : ""}
                   </p>
                 </div>
 
@@ -634,15 +685,29 @@ export default function CommandCenter() {
                 )}
               </div>
 
-              <label className="flex h-10 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-hover)]/40 px-3 text-sm text-[var(--text-secondary)]">
-                <input
-                  type="checkbox"
-                  checked={onlyRunning}
-                  onChange={(event) => setOnlyRunning(event.target.checked)}
-                  className="h-4 w-4 accent-cyan-400"
-                />
-                Solo running
-              </label>
+              <div className="flex flex-col gap-2">
+                <label className="flex h-10 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-hover)]/40 px-3 text-sm text-[var(--text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={onlyRunning}
+                    onChange={(event) => setOnlyRunning(event.target.checked)}
+                    className="h-4 w-4 accent-cyan-400"
+                  />
+                  Solo running
+                </label>
+                <label
+                  className="flex h-10 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--bg-hover)]/40 px-3 text-sm text-[var(--text-secondary)]"
+                  title="Lista también los EC2 sin agente SSM administrado o detenidos, deshabilitados y con su motivo"
+                >
+                  <input
+                    type="checkbox"
+                    checked={showBlocked}
+                    onChange={(event) => setShowBlocked(event.target.checked)}
+                    className="h-4 w-4 accent-cyan-400"
+                  />
+                  Mostrar sin SSM ({blockedServers.length})
+                </label>
+              </div>
             </div>
             </div>
             </div>
@@ -651,8 +716,14 @@ export default function CommandCenter() {
           <div className="max-h-[360px] overflow-y-auto border-t border-[var(--border)]">
             {loadingInventory && <EmptyState label="Cargando servidores SSM..." />}
             {inventoryError && <EmptyState label={inventoryError} tone="danger" />}
-            {!loadingInventory && !inventoryError && filteredServers.length === 0 && (
-              <EmptyState label="No hay servidores disponibles para este filtro" />
+            {!loadingInventory && !inventoryError && filteredServers.length === 0 && filteredBlockedServers.length === 0 && (
+              <EmptyState
+                label={
+                  blockedServers.length > 0
+                    ? "No hay servidores SSM para este filtro. Activa «Mostrar sin SSM» para ver los excluidos y su motivo."
+                    : "No hay servidores disponibles para este filtro"
+                }
+              />
             )}
 
             {filteredServers.map((server) => {
@@ -687,6 +758,39 @@ export default function CommandCenter() {
                 </button>
               );
             })}
+
+            {showBlocked &&
+              filteredBlockedServers.map((server) => (
+                <div
+                  key={`blocked-${targetKey(server)}`}
+                  title={
+                    server.reason === "stopped"
+                      ? `Detenida (${server.status}) — no es ejecutable por SSM`
+                      : "Sin agente SSM administrado — no es ejecutable por SSM"
+                  }
+                  className="flex w-full cursor-not-allowed items-start gap-2.5 border-b border-[var(--border)] px-3 py-2.5 opacity-60"
+                >
+                  <span className="mt-1 h-4 w-4 rounded border border-[var(--border)] bg-[var(--bg-hover)]" />
+                  <Server className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-[var(--text-secondary)]">
+                      {server.name}
+                    </span>
+                    <span className="mt-1 block truncate text-xs text-[var(--text-secondary)]">
+                      {server.accountName} - {server.instanceId}
+                    </span>
+                  </span>
+                  <span
+                    className={`rounded-md border px-2 py-1 text-[10px] uppercase ${
+                      server.reason === "stopped"
+                        ? "border-amber-400/40 text-amber-300"
+                        : "border-red-400/40 text-red-300"
+                    }`}
+                  >
+                    {server.reason === "stopped" ? "detenido" : "sin ssm"}
+                  </span>
+                </div>
+              ))}
           </div>
         </div>
 

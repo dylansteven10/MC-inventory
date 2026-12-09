@@ -1,7 +1,8 @@
 import {
 
   EC2Client,
-  DescribeSubnetsCommand
+  DescribeSubnetsCommand,
+  Subnet
 
 } from "@aws-sdk/client-ec2";
 
@@ -41,14 +42,38 @@ export async function getAWSSubnetInventory(
 
     });
 
-  const data =
-    await client.send(
+  // DescribeSubnets pagina (hasta 200 por página): recorrer el NextToken.
 
-      new DescribeSubnetsCommand({})
+  const subnets: Subnet[] = [];
+
+  let subnetNextToken:
+    string | undefined;
+
+  do {
+
+    const data =
+      await client.send(
+
+        new DescribeSubnetsCommand({
+
+          NextToken: subnetNextToken
+
+        })
+
+      );
+
+    subnets.push(
+
+      ...(data.Subnets || [])
 
     );
 
-  return (data.Subnets || []).map((subnet) => {
+    subnetNextToken =
+      data.NextToken;
+
+  } while (subnetNextToken);
+
+  return subnets.map((subnet) => {
 
     const id =
       subnet.SubnetId || "";

@@ -8,6 +8,7 @@ import {
   Mail,
   Settings2,
   CalendarClock,
+  Eye,
   ChevronLeft,
   ChevronRight,
   Search,
@@ -305,6 +306,9 @@ export default function BasesDeDatosPage() {
               </button>
               <button type="button" onClick={() => { void exportDatabasesToPDF(sortedData, "databases-report.pdf"); }} disabled={sortedData.length === 0} className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)]/60 px-4 py-2.5 text-sm font-medium text-[var(--text-primary)]/70 transition-all duration-200 hover:border-rose-400/30 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40">
                 <FileText className="h-4 w-4 text-rose-300" />PDF
+              </button>
+              <button type="button" onClick={() => window.open("/api/informes/preview?reportType=databases", "_blank")} className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)]/60 px-4 py-2.5 text-sm font-medium text-[var(--text-primary)]/70 transition-all duration-200 hover:border-cyan-400/30 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]" title="Ver el informe tal como llega por correo, con el estilo de marca UX Technology">
+                <Eye className="h-4 w-4 text-cyan-300" />Vista previa
               </button>
               <button type="button" onClick={handleSendEmail} disabled={sendingEmail || sortedData.length === 0} className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg-card)]/60 px-4 py-2.5 text-sm font-medium text-[var(--text-primary)]/70 transition-all duration-200 hover:border-cyan-400/30 hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40">
                 <Mail className="h-4 w-4 text-cyan-300" />{sendingEmail ? "Enviando..." : "Correo"}

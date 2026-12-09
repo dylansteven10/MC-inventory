@@ -40,6 +40,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import ScrollToTop from "@/components/ui/ScrollToTop";
+import CostExplorer from "@/components/billing/CostExplorer";
 import { trackClientAuditEvent } from "@/lib/audit/client";
 import type { BillingItem } from "@/types/billing";
 
@@ -98,6 +99,7 @@ const TAG_ALIASES: Record<string, string[]> = {
 };
 
 export default function BillingPage() {
+  const [tab, setTab] = useState<"resumen" | "explorer">("resumen");
   const [billing, setBilling] = useState<BillingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -250,22 +252,63 @@ export default function BillingPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => exportBilling(tableRows, "xlsx")} disabled={tableRows.length === 0} className="secondary-button">
-            <Download className="h-4 w-4" />
-            EXCEL
-          </button>
-          <button type="button" onClick={() => exportBilling(tableRows, "pdf")} disabled={tableRows.length === 0} className="secondary-button">
-            <Download className="h-4 w-4" />
-            PDF
-          </button>
-          <button type="button" onClick={fetchBilling} disabled={loading} className="secondary-button">
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-            Actualizar
-          </button>
+          {tab === "resumen" && (
+            <>
+              <button type="button" onClick={() => exportBilling(tableRows, "xlsx")} disabled={tableRows.length === 0} className="secondary-button">
+                <Download className="h-4 w-4" />
+                EXCEL
+              </button>
+              <button type="button" onClick={() => exportBilling(tableRows, "pdf")} disabled={tableRows.length === 0} className="secondary-button">
+                <Download className="h-4 w-4" />
+                PDF
+              </button>
+              <button type="button" onClick={fetchBilling} disabled={loading} className="secondary-button">
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                Actualizar
+              </button>
+            </>
+          )}
         </div>
       </section>
 
-      {error && <StatusMessage tone="error" message={error} />}
+      {/* Pestañas del módulo */}
+      <section className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setTab("resumen")}
+          className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
+            tab === "resumen"
+              ? "border-transparent text-white shadow-lg"
+              : "border-[var(--border)] bg-[var(--bg-card)]/70 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
+          style={tab === "resumen" ? { background: "linear-gradient(135deg, #561EEA, #E152AE)" } : undefined}
+        >
+          <WalletCards className="h-4 w-4" />
+          Resumen mensual
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("explorer")}
+          className={`flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition ${
+            tab === "explorer"
+              ? "border-transparent text-white shadow-lg"
+              : "border-[var(--border)] bg-[var(--bg-card)]/70 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
+          style={tab === "explorer" ? { background: "linear-gradient(135deg, #561EEA, #E152AE)" } : undefined}
+        >
+          <BarChart3 className="h-4 w-4" />
+          Explorador de costos
+          <span className="rounded-md border border-cyan-400/30 bg-cyan-400/10 px-1.5 py-0.5 text-[10px] font-semibold text-cyan-200">
+            Cost Explorer
+          </span>
+        </button>
+      </section>
+
+      {tab === "explorer" && <CostExplorer />}
+
+      {tab === "resumen" && (
+        <>
+          {error && <StatusMessage tone="error" message={error} />}
 
       <section ref={filtersPanelRef} className="overflow-visible rounded-2xl border border-[var(--border)] bg-[var(--bg-card)]/75 shadow-[0_18px_55px_rgba(0,0,0,0.12)]">
         <div className="flex flex-col gap-4 border-b border-[var(--border)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -462,6 +505,8 @@ export default function BillingPage() {
             <BillingTable rows={tableRows} />
             <BreakdownPanel title={`Cost allocation: ${allocationTagKey}`} items={tagBreakdown} tagKey={allocationTagKey} icon={Tags} />
           </section>
+        </>
+      )}
         </>
       )}
       <ScrollToTop />

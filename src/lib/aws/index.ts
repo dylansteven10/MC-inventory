@@ -77,13 +77,18 @@ export async function getAWSInventory() {
             `Loading AWS account: ${account.name}`
           );
 
+          // S3 y CloudFront son servicios GLOBALES: recolectarlos una vez por
+          // región duplicaría cada bucket/distribución en el inventario para
+          // cuentas multi-región. Solo se recolectan en la región primaria.
+          const isPrimaryRegion = account.region === account.regions[0];
+
           const results = await Promise.allSettled([
 
             getAWSEC2Inventory(account),
 
             getAWSRDSInventory(account),
 
-            getAWSS3Inventory(account),
+            isPrimaryRegion ? getAWSS3Inventory(account) : Promise.resolve([] as any[]),
 
             getAWSVPCInventory(account),
 
@@ -93,7 +98,7 @@ export async function getAWSInventory() {
 
             getAWSECSInventory(account),
 
-            getAWSCloudFrontInventory(account),
+            isPrimaryRegion ? getAWSCloudFrontInventory(account) : Promise.resolve([] as any[]),
 
             getAWSDynamoDBInventory(account),
 

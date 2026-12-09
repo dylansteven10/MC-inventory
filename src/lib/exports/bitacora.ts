@@ -51,6 +51,7 @@ type BitacoraRow = {
   cuenta: string;
   servicio: string;
   instancia: string;
+  idInstancia: string;
   motor: string;
   fecha: string;
   tipo: string;
@@ -72,6 +73,7 @@ export function buildBitacoraRows(records: BitacoraRecord[]): BitacoraRow[] {
     cuenta: r.accountName,
     servicio: r.service,
     instancia: r.instanceName,
+    idInstancia: r.resourceId || "",
     motor: r.engine || "",
     fecha: formatBackupDate(r.backupDate),
     tipo: typeLabel(r.backupType),
@@ -94,6 +96,7 @@ const COLUMNS: { key: keyof BitacoraRow; header: string; width: number }[] = [
   { key: "cuenta", header: "Cuenta", width: 24 },
   { key: "servicio", header: "Servicio", width: 14 },
   { key: "instancia", header: "Instancia", width: 36 },
+  { key: "idInstancia", header: "ID Instancia", width: 34 },
   { key: "motor", header: "Motor", width: 18 },
   { key: "fecha", header: "Fecha", width: 14 },
   { key: "tipo", header: "Tipo backup", width: 20 },
@@ -172,7 +175,7 @@ export async function exportBitacoraToExcel(
       };
     });
     // Color status cell
-    const statusCell = row.getCell(8);
+    const statusCell = row.getCell(COLUMNS.findIndex((c) => c.key === "estado") + 1);
     if (record.estado === "Sin backup") {
       statusCell.font = { name: "Aptos", size: 10, bold: true, color: { argb: "FFDC2626" } };
     } else if (record.estado === "Completado") {
@@ -240,11 +243,11 @@ export async function exportBitacoraToPDF(
     headStyles: { fillColor: [32, 38, 64], textColor: [255, 255, 255], fontStyle: "bold", fontSize: 7.5 },
     alternateRowStyles: { fillColor: [245, 247, 251] },
     columnStyles: {
-      5: { cellWidth: 22 }, // fecha
-      7: { cellWidth: 20 }, // estado
+      [COLUMNS.findIndex((c) => c.key === "fecha")]: { cellWidth: 22 },
+      [COLUMNS.findIndex((c) => c.key === "estado")]: { cellWidth: 20 },
     },
     didParseCell: (data) => {
-      if (data.section === "body" && data.column.index === 7) {
+      if (data.section === "body" && data.column.index === COLUMNS.findIndex((c) => c.key === "estado")) {
         const val = String(data.cell.raw);
         if (val === "Sin backup") data.cell.styles.textColor = [220, 38, 38];
         else if (val === "Completado") data.cell.styles.textColor = [22, 163, 74];

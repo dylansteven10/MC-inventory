@@ -2,7 +2,8 @@ import {
 
   RDSClient,
   DescribeDBInstancesCommand,
-  ListTagsForResourceCommand
+  ListTagsForResourceCommand,
+  DBInstance
 
 } from "@aws-sdk/client-rds";
 
@@ -43,16 +44,40 @@ export async function getAWSRDSInventory(
 
       });
 
-    const data =
-      await client.send(
+    // DescribeDBInstances pagina (hasta 100 por página): recorrer el Marker
+    // para no perder instancias en cuentas con muchas BD.
+    const dbInstances: DBInstance[] = [];
 
-        new DescribeDBInstancesCommand({})
+    let rdsMarker:
+      string | undefined;
+
+    do {
+
+      const data =
+        await client.send(
+
+          new DescribeDBInstancesCommand({
+
+            Marker: rdsMarker
+
+          })
+
+        );
+
+      dbInstances.push(
+
+        ...(data.DBInstances || [])
 
       );
 
+      rdsMarker =
+        data.Marker;
+
+    } while (rdsMarker);
+
     return await Promise.all(
 
-      (data.DBInstances || []).map(
+      dbInstances.map(
 
         async (db) => {
 

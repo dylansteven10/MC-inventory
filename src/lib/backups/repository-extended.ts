@@ -331,6 +331,154 @@ export async function getLogBackupSummary(): Promise<{
   };
 }
 
+// ── Networking Backups (FortiGate / pfSense) ──
+
+export type NetworkingBackupRecord = {
+  id: string;
+  provider: "AWS" | "HUAWEI CLOUD";
+  accountId: string;
+  accountName: string;
+  region: string;
+  bucketName: string;
+  deviceType: string;
+  deviceName: string;
+  backupDate: string;
+  fileName: string;
+  sizeBytes: number;
+  status: string;
+  raw: Record<string, unknown>;
+  collectedAt: string;
+};
+
+function toNetworkingRecord(row: any): NetworkingBackupRecord {
+  return {
+    id: row.id,
+    provider: row.provider,
+    accountId: row.account_id,
+    accountName: row.account_name,
+    region: row.region,
+    bucketName: row.bucket_name,
+    deviceType: row.device_type,
+    deviceName: row.device_name,
+    backupDate: row.backup_date,
+    fileName: row.file_name || "",
+    sizeBytes: Number(row.size_bytes || 0),
+    status: row.status,
+    raw: row.raw || {},
+    collectedAt: row.collected_at ? new Date(row.collected_at).toISOString() : "",
+  };
+}
+
+export async function upsertNetworkingBackups(records: any[]): Promise<number> {
+  if (records.length === 0) return 0;
+  // Deduplicar por UNIQUE constraint (account_id, bucket_name, device_type, device_name, backup_date)
+  const seen = new Map<string, any>();
+  for (const r of records) seen.set(`${r.accountId}::${r.bucketName}::${r.deviceType}::${r.deviceName}::${r.backupDate}`, r);
+  const deduped = [...seen.values()];
+  const CHUNK = 500;
+  let total = 0;
+  for (let start = 0; start < deduped.length; start += CHUNK) {
+    const chunk = deduped.slice(start, start + CHUNK);
+    const values: unknown[] = [];
+    const rows = chunk.map((r: any, i: number) => {
+      const o = i * 12;
+      values.push(
+        r.provider, r.accountId, r.accountName, r.region,
+        r.bucketName, r.deviceType, r.deviceName, r.backupDate,
+        r.fileName, r.sizeBytes, r.status,
+        JSON.stringify(r.raw || {}),
+      );
+      const ph = Array.from({ length: 12 }, (_, k) => `$${o + k + 1}`).join(", ");
+      return `(${ph})`;
+    });
+    const res = await queryAudit(
+      `INSERT INTO networking_backups
+        (provider, account_id, account_name, region, bucket_name, device_type, device_name, backup_date, file_name, size_bytes, status, raw)
+       VALUES ${rows.join(", ")}
+       ON CONFLICT (account_id, bucket_name, device_type, device_name, backup_date) DO UPDATE SET
+         account_name = EXCLUDED.account_name,
+         region = EXCLUDED.region,
+         file_name = EXCLUDED.file_name,
+         size_bytes = EXCLUDED.size_bytes,
+         status = EXCLUDED.status,
+         raw = EXCLUDED.raw,
+         collected_at = now()`,
+      values,
+    );
+    total += res.rowCount || 0;
+  }
+  return total;
+}
+
+export type NetworkingBackupFilters = {
+  provider?: string;
+  accountId?: string;
+  deviceType?: string;
+  status?: string;
+  backupDate?: string;
+  search?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export async function listNetworkingBackups(filters: NetworkingBackupFilters): Promise<{ records: NetworkingBackupRecord[]; total: number }> {
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+  let i = 1;
+
+  if (filters.provider) { conditions.push(`provider = $${i++}`); values.push(filters.provider); }
+  if (filters.accountId) { conditions.push(`account_id = $${i++}`); values.push(filters.accountId); }
+  if (filters.deviceType) { conditions.push(`device_type = $${i++}`); values.push(filters.deviceType); }
+  if (filters.status) { conditions.push(`status = $${i++}`); values.push(filters.status); }
+  if (filters.backupDate) { conditions.push(`backup_date = $${i++}`); values.push(filters.backupDate); }
+  if (filters.search) {
+    conditions.push(`(device_name ILIKE $${i} OR account_name ILIKE $${i} OR bucket_name ILIKE $${i} OR file_name ILIKE $${i})`);
+    values.push(`%${filters.search}%`);
+    i++;
+  }
+
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const page = Math.max(1, filters.page || 1);
+  const pageSize = Math.min(500, Math.max(1, filters.pageSize || 50));
+  const offset = (page - 1) * pageSize;
+
+  const [countRes, rowsRes] = await Promise.all([
+    queryAudit(`SELECT COUNT(*)::int AS total FROM networking_backups ${where}`, values),
+    queryAudit(
+      `SELECT * FROM networking_backups ${where} ORDER BY backup_date DESC, account_name ASC, device_name ASC LIMIT $${i} OFFSET $${i + 1}`,
+      [...values, pageSize, offset],
+    ),
+  ]);
+
+  return { records: rowsRes.rows.map(toNetworkingRecord), total: countRes.rows[0]?.total || 0 };
+}
+
+export async function getNetworkingBackupSummary(): Promise<{
+  total: number;
+  byStatus: Array<{ status: string; total: number }>;
+  byAccount: Array<{ provider: string; accountId: string; accountName: string; total: number }>;
+  byDate: Array<{ backupDate: string; total: number }>;
+  byDeviceType: Array<{ deviceType: string; total: number }>;
+  totalBytes: number;
+}> {
+  const [totalRes, statusRes, accountRes, dateRes, deviceTypeRes, bytesRes] = await Promise.all([
+    queryAudit<{ total: number }>(`SELECT COUNT(*)::int AS total FROM networking_backups`),
+    queryAudit<{ status: string; total: number }>(`SELECT status, COUNT(*)::int AS total FROM networking_backups GROUP BY status ORDER BY total DESC`),
+    queryAudit<{ provider: string; accountId: string; accountName: string; total: number }>(`SELECT provider, account_id AS "accountId", account_name AS "accountName", COUNT(*)::int AS total FROM networking_backups GROUP BY provider, account_id, account_name ORDER BY total DESC`),
+    queryAudit<{ backupDate: string; total: number }>(`SELECT backup_date AS "backupDate", COUNT(*)::int AS total FROM networking_backups GROUP BY backup_date ORDER BY backup_date DESC LIMIT 30`),
+    queryAudit<{ deviceType: string; total: number }>(`SELECT device_type AS "deviceType", COUNT(*)::int AS total FROM networking_backups GROUP BY device_type ORDER BY total DESC`),
+    queryAudit<{ bytes: string }>(`SELECT COALESCE(SUM(size_bytes), 0)::bigint AS bytes FROM networking_backups`),
+  ]);
+  return {
+    total: totalRes.rows[0]?.total || 0,
+    byStatus: statusRes.rows,
+    byAccount: accountRes.rows,
+    byDate: dateRes.rows,
+    byDeviceType: deviceTypeRes.rows,
+    totalBytes: Number(bytesRes.rows[0]?.bytes || 0),
+  };
+}
+
 // ── Vault Capacity ──
 
 export type VaultCapacityRow = {
@@ -451,6 +599,41 @@ export async function upsertDatabaseInventory(records: DatabaseInventoryRecord[]
        host = EXCLUDED.host,
        collected_at = now()`,
     values,
+  );
+  return res.rowCount || 0;
+}
+
+/**
+ * Elimina de database_inventory las filas que ya no existen en el inventario
+ * (instancias eliminadas del proveedor). Así la tabla refleja el mismo
+ * conjunto que el módulo de Bases de Datos (caché del inventario).
+ *
+ * Salvaguardas:
+ * - Solo poda los proveedores presentes en `records`: si la colección de un
+ *   proveedor falló en esta corrida (0 items), sus filas se conservan.
+ * - Solo poda filas cuya última colección es de hace 3+ días: si una cuenta
+ *   falló transitoriamente hoy, sus filas (vistas ayer) se conservan.
+ */
+export async function pruneDatabaseInventory(records: DatabaseInventoryRecord[]): Promise<number> {
+  if (records.length === 0) return 0;
+  // Mismo dedup que el upsert (clave UNIQUE provider + account_id + name)
+  const seen = new Map<string, DatabaseInventoryRecord>();
+  for (const r of records) seen.set(`${r.provider}::${r.accountId}::${r.name}`, r);
+  const unique = [...seen.values()];
+  const providers = [...new Set(unique.map((r) => r.provider))];
+
+  const values: unknown[] = [];
+  const tuples = unique.map((r, i) => {
+    const o = i * 3;
+    values.push(r.provider, r.accountId, r.name);
+    return `($${o + 1}::text, $${o + 2}::text, $${o + 3}::text)`;
+  });
+  const res = await queryAudit(
+    `DELETE FROM database_inventory
+     WHERE provider = ANY($${values.length + 1}::text[])
+       AND (provider::text, account_id::text, name::text) NOT IN (VALUES ${tuples.join(", ")})
+       AND collected_at < now() - interval '3 days'`,
+    [...values, providers],
   );
   return res.rowCount || 0;
 }

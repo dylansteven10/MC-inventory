@@ -47,12 +47,20 @@ export async function getAWSDynamoDBInventory(account: AWSAccount) {
       credentials,
     });
 
-    // List all tables
-    const tablesData = await client.send(new ListTablesCommand({}));
+    // List all tables (paginado: DynamoDB devuelve hasta 100 por página)
+    const tableNames: string[] = [];
+    let ddbStart: string | undefined;
+    do {
+      const tablesData = await client.send(
+        new ListTablesCommand({ ExclusiveStartTableName: ddbStart }),
+      );
+      tableNames.push(...(tablesData.TableNames || []));
+      ddbStart = tablesData.LastEvaluatedTableName;
+    } while (ddbStart);
 
     const inventory: any[] = [];
 
-    for (const tableName of tablesData.TableNames || []) {
+    for (const tableName of tableNames) {
       try {
         // Get table details
         const tableData = await client.send(

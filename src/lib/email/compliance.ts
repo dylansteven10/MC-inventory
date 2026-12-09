@@ -13,7 +13,7 @@ export type DayWindow = {
   label: string;
 };
 
-export type Coverage = "OK" | "FAILED" | "MISSING";
+export type Coverage = "OK" | "FAILED" | "MISSING" | "RENAMED";
 
 export type ExpectedResource = {
   provider: string;
@@ -35,6 +35,53 @@ export type ExpectedLogServer = {
   bucketName: string;
   manual: boolean;
 };
+
+export type LogServerRename = {
+  provider: string;
+  accountId: string;
+  accountName: string;
+  oldName: string;
+  newName: string;
+  detectedAt?: string | null;
+};
+
+/** Renombres persistentes de servidores de logs (nombre viejo → nombre nuevo). */
+export async function getLogServerRenames(): Promise<LogServerRename[]> {
+  try {
+    const res = await queryAudit(
+      `SELECT provider, account_id, account_name, old_name, new_name, detected_at
+       FROM log_server_renames
+       ORDER BY detected_at DESC`,
+    );
+    return res.rows.map((r: any) => ({
+      provider: r.provider as string,
+      accountId: r.account_id as string,
+      accountName: (r.account_name as string) || "N/A",
+      oldName: r.old_name as string,
+      newName: r.new_name as string,
+      detectedAt: r.detected_at instanceof Date ? r.detected_at.toISOString() : r.detected_at ? String(r.detected_at) : null,
+    }));
+  } catch {
+    return []; // Tabla aún no migrada.
+  }
+}
+
+/** Persiste renombres detectados (idempotente: ignora los ya registrados). */
+export async function recordLogServerRenames(renames: LogServerRename[]): Promise<void> {
+  if (!renames.length) return;
+  try {
+    for (const r of renames) {
+      await queryAudit(
+        `INSERT INTO log_server_renames (provider, account_id, account_name, old_name, new_name)
+         VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (provider, account_id, old_name) DO NOTHING`,
+        [r.provider, r.accountId, r.accountName || "N/A", r.oldName, r.newName],
+      );
+    }
+  } catch {
+    // Tabla aún no migrada: el informe sigue funcionando, solo no persiste.
+  }
+}
 
 /** Día anterior en America/Bogota. */
 export function getPreviousDayBogota(now: Date = new Date()): DayWindow {
@@ -160,13 +207,19 @@ export async function getExpectedServers(items?: InventoryItem[]): Promise<Expec
   return list.filter(isServerItem).map(toExpected);
 }
 
-/** Todas las bases de datos que DEBEN tener backup (del inventario + OBS manual). */
+/** Todas las bases de datos del inventario que DEBEN tener backup.
+ *  Es el mismo conjunto que muestra el módulo de Bases de Datos. */
 export async function getExpectedDatabases(items?: InventoryItem[]): Promise<ExpectedResource[]> {
   const list = items || (await getInventoryItems());
-  const fromInventory = list.filter(isDatabaseItem).map(toExpected);
+  return list.filter(isDatabaseItem).map(toExpected);
+}
 
-  // Add OBS-managed databases (not in inventory, monitored via OBS buckets)
-  const obsDatabases: ExpectedResource[] = [
+/** Bases de datos monitoreadas vía backups en buckets OBS.
+ *  NO están en el inventario (no son instancias RDS): se reportan
+ *  en el informe de bases de datos en una sección aparte, fuera de
+ *  los conteos de cumplimiento. */
+export async function getObsDatabases(): Promise<ExpectedResource[]> {
+  return [
     {
       provider: "HUAWEI CLOUD",
       accountId: "",
@@ -176,8 +229,6 @@ export async function getExpectedDatabases(items?: InventoryItem[]): Promise<Exp
       resourceName: "Femfuturo",
     },
   ];
-
-  return [...fromInventory, ...obsDatabases];
 }
 
 function normKey(parts: Array<string | undefined | null>): string {
@@ -191,6 +242,10 @@ export function accountKey(provider?: string | null, accountId?: string | null, 
 /**
  * Roster de servidores con backup de logs esperado:
  * UNION de la tabla manual (activa) + los vistos históricamente.
+ *
+ * Los renombres persistentes (log_server_renames) se aplican al roster:
+ * el nombre viejo histórico se omite (el nuevo ya está por sí mismo) y
+ * la expectativa manual se reescribe al nombre nuevo (es el mismo servidor).
  */
 export async function getExpectedLogServers(): Promise<ExpectedLogServer[]> {
   const map = new Map<string, ExpectedLogServer>();
@@ -241,6 +296,27 @@ export async function getExpectedLogServers(): Promise<ExpectedLogServer[]> {
     }
   } catch {
     // Sin historial: roster solo manual.
+  }
+
+  // Renombres conocidos: el nombre viejo ya no se espera por sí mismo.
+  try {
+    const renames = await getLogServerRenames();
+    for (const rn of renames) {
+      const oldKey = normKey([rn.provider, rn.accountId, rn.oldName.toLowerCase()]);
+      const existing = map.get(oldKey);
+      if (!existing) continue;
+      map.delete(oldKey);
+      if (existing.manual) {
+        // Expectativa manual: el servidor es el mismo, ahora se llama newName.
+        const newKey = normKey([rn.provider, rn.accountId, rn.newName.toLowerCase()]);
+        if (!map.has(newKey)) {
+          map.set(newKey, { ...existing, serverName: rn.newName });
+        }
+      }
+      // Histórico: el nombre nuevo ya está en el roster por sí mismo.
+    }
+  } catch {
+    // Sin tabla de renombres: roster sin filtrar.
   }
 
   return [...map.values()].sort((a, b) =>

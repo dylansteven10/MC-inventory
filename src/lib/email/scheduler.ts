@@ -1,10 +1,13 @@
 import { getBogotaNow } from "@/lib/backups/scheduler";
 import { isBackupRefreshRunning, refreshBackups } from "@/lib/backups/collector";
+import { collectAWSNetworkingBackups } from "@/lib/backups/aws-networking";
+import { upsertNetworkingBackups } from "@/lib/backups/repository-extended";
 import { generateInformeData, generateEmailHtml, generateEmailText } from "@/lib/email/informe";
 import { generateRdsInformeData, generateRdsEmailHtml, generateRdsEmailText } from "@/lib/email/informe-rds";
 import { generateLogsInformeData, generateLogsEmailHtml, generateLogsEmailText } from "@/lib/email/informe-logs";
 import { generateDatabasesInformeData, generateDatabasesEmailHtml, generateDatabasesEmailText } from "@/lib/email/informe-databases";
 import { generateVaultsInformeData, generateVaultsEmailHtml, generateVaultsEmailText } from "@/lib/email/informe-vaults";
+import { generateNetworkingInformeData, generateNetworkingEmailHtml, generateNetworkingEmailText } from "@/lib/email/informe-networking";
 import { isSendGridConfigured, sendEmail } from "@/lib/email/sendgrid";
 import { getEffectiveRecipients, type ReportType as RecipientReportType } from "@/lib/email/recipients";
 import { queryAudit } from "@/lib/db/pool";
@@ -210,7 +213,9 @@ export function startInformeScheduler(): void {
   setInterval(tick, 5 * 60 * 1000).unref?.();
   // Informe de bases de datos: cada lunes a las 7 AM (Bogota)
   setInterval(tickDatabasesInforme, 5 * 60 * 1000).unref?.();
-  console.log("[informes] scheduler started (daily 07:00, America/Bogota) + databases (Mondays 07:00)");
+  // Informe de backups de telecomunicaciones: cada lunes a las 7 AM (Bogota)
+  setInterval(tickNetworkingInforme, 5 * 60 * 1000).unref?.();
+  console.log("[informes] scheduler started (daily 07:00, America/Bogota) + databases (Mondays 07:00) + networking (Mondays 07:00)");
 }
 
 async function tickDatabasesInforme(): Promise<void> {
@@ -281,5 +286,93 @@ async function tickDatabasesInforme(): Promise<void> {
     });
   } catch (error) {
     console.error("[informes-databases] scheduled send error:", error instanceof Error ? error.message : error);
+  }
+}
+
+/**
+ * Informe de backups de telecomunicaciones (FortiGate / pfSense):
+ * cada lunes a las 7 AM (Bogotá), una hora después del backup de las 6 AM.
+ * Antes de enviar refresca directamente los backups de teleco desde S3
+ * (colección liviana: equipos × lunes) para incluir el backup de hoy.
+ */
+async function tickNetworkingInforme(): Promise<void> {
+  try {
+    if (!(await isSendGridConfigured())) return;
+
+    const { hour, day, dow } = getBogotaNow();
+    // Solo los lunes (dow=1) dentro de la hora programada (07:00–07:59).
+    // Un reinicio/redeploy a cualquier otra hora NUNCA envía este informe.
+    if (dow !== 1) return;
+    if (hour !== getInformeScheduleHour()) return;
+
+    // Dedup contra la BD: si ya se envió hoy, no reenviar.
+    // Si la BD no responde, NO enviar (fail-safe anti-duplicados).
+    const last = await getLastInformeSentDay("networking");
+    if (!last.ok) return;
+    if (last.day === day) return;
+
+    console.log(`[informes-networking] scheduled send start (Bogota ${day}, Monday)`);
+
+    // Refresco directo de los backups de teleco (no espera al refresco general
+    // de las 10:00): garantiza que el correo de las 07:00 lleve el backup de
+    // hoy 6:00 AM. Es idempotente (upsert).
+    try {
+      const { records } = await collectAWSNetworkingBackups();
+      await upsertNetworkingBackups(records);
+      console.log(`[informes-networking] refreshed ${records.length} registros de teleco desde S3`);
+    } catch (e) {
+      console.error("[informes-networking] refresh error:", e instanceof Error ? e.message : e);
+    }
+
+    const data = await generateNetworkingInformeData();
+    if (data.totalDevices === 0) {
+      console.log("[informes-networking] scheduled skip: sin datos");
+      return;
+    }
+
+    const subject = `Informe semanal de backups de telecomunicaciones — ${data.dateLabel}`;
+    const html = generateNetworkingEmailHtml(data);
+    const text = generateNetworkingEmailText(data);
+
+    // Destinatarios por tipo de informe (BD > .env)
+    const effective = await getEffectiveRecipients("networking");
+    if (effective.emails.length === 0) {
+      console.log("[informes-networking] no active recipients, skipping");
+      return;
+    }
+
+    const result = await sendEmail({
+      to: effective.emails,
+      subject,
+      html,
+      text,
+    });
+
+    if (result.success) {
+      console.log(`[informes-networking] scheduled send done: ${data.completedDevices}/${data.totalDevices} equipos a ${effective.emails.join(", ")}`);
+    } else {
+      console.error("[informes-networking] scheduled send error: SendGrid failed");
+    }
+
+    // Auditoría
+    try {
+      await recordSystemAuditEvent({
+        action: "informe.send.networking",
+        category: "system",
+        result: result.success ? "success" : "error",
+        statusCode: result.success ? 200 : 500,
+        metadata: { reportType: "networking", recipients: effective.emails, total: data.totalDevices, dateLabel: data.dateLabel, scheduled: true },
+      });
+    } catch { /* no bloquear */ }
+
+    await logInformeSend(result.success ? "success" : "error", {
+      reportType: "networking",
+      recipients: effective.emails,
+      total: data.totalDevices,
+      dateLabel: data.dateLabel,
+    });
+  } catch (error) {
+    console.error("[informes-networking] scheduled send error:", error instanceof Error ? error.message : error);
+    await logInformeSend("error", { reportType: "networking", error: error instanceof Error ? error.message : String(error) });
   }
 }

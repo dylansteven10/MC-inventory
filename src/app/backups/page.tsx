@@ -45,12 +45,14 @@ import {
   ChevronUp,
   XCircle,
   FileText,
+  Network,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { exportTableToXlsx } from "@/lib/exports/xlsx";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import RdsBackupsTab from "./RdsBackupsTab";
 import LogBackupsTab from "./LogBackupsTab";
+import NetworkingBackupsTab from "./NetworkingBackupsTab";
 
 type BackupRecord = {
   id: string;
@@ -262,7 +264,7 @@ function SortableColumnItem({ col, isHidden, onToggle, showDivider }: { col: { k
 }
 
 export default function BackupsPage() {
-  const [activeTab, setActiveTab] = useState<"servers" | "rds" | "logs">("servers");
+  const [activeTab, setActiveTab] = useState<"servers" | "rds" | "logs" | "networking">("servers");
   const [records, setRecords] = useState<BackupRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -673,6 +675,7 @@ export default function BackupsPage() {
             { key: "servers" as const, label: "Servidores", icon: Archive },
             { key: "rds" as const, label: "Base de datos", icon: Database },
             { key: "logs" as const, label: "Logs transaccionales", icon: FileText },
+            { key: "networking" as const, label: "Networking", icon: Network },
           ] as const).map((tab) => {
             const Icon = tab.icon;
             return (
@@ -691,6 +694,7 @@ export default function BackupsPage() {
 
       {activeTab === "rds" && <RdsBackupsTab />}
       {activeTab === "logs" && <LogBackupsTab />}
+      {activeTab === "networking" && <NetworkingBackupsTab />}
 
       {activeTab === "servers" && (
       <>

@@ -5,16 +5,18 @@ import { generateInformeData, generateEmailHtml, generateEmailText, filterInform
 import { generateRdsInformeData, generateRdsEmailHtml, generateRdsEmailText, filterRdsInformeData } from "@/lib/email/informe-rds";
 import { generateLogsInformeData, generateLogsEmailHtml, generateLogsEmailText, filterLogsInformeData } from "@/lib/email/informe-logs";
 import { generateVaultsInformeData, generateVaultsEmailHtml, generateVaultsEmailText } from "@/lib/email/informe-vaults";
+import { generateNetworkingInformeData, generateNetworkingEmailHtml, generateNetworkingEmailText } from "@/lib/email/informe-networking";
 import { sendEmail, getSendGridConfig } from "@/lib/email/sendgrid";
 import { isValidEmail, normalizeEmail, getEffectiveRecipients, type ReportType as RecipientReportType } from "@/lib/email/recipients";
 
-export type ReportType = "servers" | "rds" | "logs" | "vaults";
+export type ReportType = "servers" | "rds" | "logs" | "vaults" | "networking";
 
 const REPORT_SUBJECTS: Record<ReportType, string> = {
   servers: "Informe diario de backups de servidores",
   rds: "Informe diario de backups de bases de datos",
   logs: "Informe diario de backups de logs transaccionales",
   vaults: "Informe diario de capacidad de Vaults — Huawei Cloud",
+  networking: "Informe semanal de backups de telecomunicaciones",
 };
 
 export async function POST(request: Request) {
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
   try {
     const body = (await request.json()) as { provider?: unknown; recipients?: unknown; reportType?: unknown };
     if (body.provider === "AWS" || body.provider === "HUAWEI CLOUD") provider = body.provider;
-    if (body.reportType === "rds" || body.reportType === "logs" || body.reportType === "servers" || body.reportType === "vaults") reportType = body.reportType;
+    if (body.reportType === "rds" || body.reportType === "logs" || body.reportType === "servers" || body.reportType === "vaults" || body.reportType === "networking") reportType = body.reportType;
     if (Array.isArray(body.recipients)) {
       const cleaned: string[] = [...new Set(
         (body.recipients as unknown[]).map((r) => normalizeEmail(String(r ?? ""))),
@@ -68,6 +70,13 @@ export async function POST(request: Request) {
       generatedAt = data.generatedAt;
       dateLabel = data.dateLabel;
       total = data.totalVaults;
+    } else if (reportType === "networking") {
+      const data = await generateNetworkingInformeData();
+      html = generateNetworkingEmailHtml(data);
+      text = generateNetworkingEmailText(data);
+      generatedAt = data.generatedAt;
+      dateLabel = data.dateLabel;
+      total = data.totalDevices;
     } else {
       const full = await generateInformeData();
       const data = provider === "all" ? full : filterInformeData(full, provider);

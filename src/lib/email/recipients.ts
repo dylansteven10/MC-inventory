@@ -6,14 +6,14 @@ export type InformeRecipient = {
   email: string;
   name: string | null;
   active: boolean;
-  reportType: string | null; // null = all types, "servers"|"rds"|"logs"|"vaults" = specific
+  reportType: string | null; // null = all types, "servers"|"rds"|"logs"|"vaults"|"networking" = specific
   createdBy: string | null;
   createdAt: string;
 };
 
 export type RecipientsSource = "db" | "env" | "none";
 
-export type ReportType = "servers" | "rds" | "logs" | "vaults";
+export type ReportType = "servers" | "rds" | "logs" | "vaults" | "networking";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

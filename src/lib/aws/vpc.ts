@@ -1,7 +1,8 @@
 import {
 
   EC2Client,
-  DescribeVpcsCommand
+  DescribeVpcsCommand,
+  Vpc
 
 } from "@aws-sdk/client-ec2";
 
@@ -41,14 +42,38 @@ export async function getAWSVPCInventory(
 
     });
 
-  const data =
-    await client.send(
+  // DescribeVpcs pagina (hasta 200 por página): recorrer el NextToken.
 
-      new DescribeVpcsCommand({})
+  const vpcs: Vpc[] = [];
+
+  let vpcNextToken:
+    string | undefined;
+
+  do {
+
+    const data =
+      await client.send(
+
+        new DescribeVpcsCommand({
+
+          NextToken: vpcNextToken
+
+        })
+
+      );
+
+    vpcs.push(
+
+      ...(data.Vpcs || [])
 
     );
 
-  return (data.Vpcs || []).map((vpc) => {
+    vpcNextToken =
+      data.NextToken;
+
+  } while (vpcNextToken);
+
+  return vpcs.map((vpc) => {
 
     const id =
       vpc.VpcId || "";

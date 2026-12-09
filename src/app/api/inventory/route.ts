@@ -55,7 +55,7 @@ import {
 
 } from "@/lib/inventory/cache";
 
-import { upsertDatabaseInventory } from "@/lib/backups/repository-extended";
+import { upsertDatabaseInventory, pruneDatabaseInventory } from "@/lib/backups/repository-extended";
 
 export const dynamic =
   "force-dynamic";
@@ -164,18 +164,23 @@ async function buildInventory() {
     const DB_SERVICES = new Set(["RDS", "Aurora", "DocumentDB", "DDS", "ElastiCache"]);
     const dbItems = enriched.filter((i: any) => DB_SERVICES.has(i.service));
     if (dbItems.length > 0) {
-      await upsertDatabaseInventory(
-        dbItems.map((i: any) => ({
-          provider: i.provider || "N/A",
-          accountId: i.accountId || "",
-          accountName: i.accountName || "",
-          name: i.name || "",
-          engine: i.engine || i.operatingSystem || "",
-          engineVersion: i.engineVersion || "",
-          status: i.status || "",
-          host: i.host || "",
-        })),
-      );
+      const records = dbItems.map((i: any) => ({
+        provider: i.provider || "N/A",
+        accountId: i.accountId || "",
+        accountName: i.accountName || "",
+        name: i.name || "",
+        engine: i.engine || i.operatingSystem || "",
+        engineVersion: i.engineVersion || "",
+        status: i.status || "",
+        host: i.host || "",
+      }));
+      await upsertDatabaseInventory(records);
+      // Podar filas de instancias que ya no existen en el proveedor: la tabla
+      // debe reflejar el mismo conjunto (y conteo) que el módulo de Bases de Datos
+      const pruned = await pruneDatabaseInventory(records);
+      if (pruned > 0) {
+        console.log(`🧹 [database_inventory]: ${pruned} BD(s) obsoleta(s) eliminada(s) del inventario`);
+      }
     }
   } catch (err) {
     console.error("Failed to persist database_inventory:", err);

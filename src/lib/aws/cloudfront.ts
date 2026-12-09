@@ -21,12 +21,23 @@ export async function getAWSCloudFrontInventory(account: AWSAccount) {
       credentials,
     });
 
-    // List all distributions
-    const data = await client.send(new ListDistributionsCommand({}));
+    // List all distributions (paginado: CloudFront devuelve hasta 100 por
+    // página — recorrer Marker/NextMarker mientras IsTruncated sea true)
+    const distributionSummaries: any[] = [];
+    let cfMarker: string | undefined;
+    do {
+      const data = await client.send(
+        new ListDistributionsCommand({ Marker: cfMarker }),
+      );
+      distributionSummaries.push(...(data.DistributionList?.Items || []));
+      cfMarker = data.DistributionList?.IsTruncated
+        ? data.DistributionList.NextMarker || undefined
+        : undefined;
+    } while (cfMarker);
 
     const inventory: any[] = [];
 
-    for (const distSummary of data.DistributionList?.Items || []) {
+    for (const distSummary of distributionSummaries) {
       // Get detailed distribution info
       let tags: Record<string, string> = {};
 

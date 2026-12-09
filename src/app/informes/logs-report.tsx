@@ -36,6 +36,12 @@ export default function LogsReport({ data, activeTab, onTab, detalleAbierto, onT
             <p className="text-sm font-semibold text-emerald-300">✓ Todos los servidores tienen backup de logs del día anterior ({data.day.label})</p>
           </div>
         )}
+        {data.globalSummary.renamedServers > 0 && (
+          <div className="mb-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 flex items-center gap-3">
+            <span className="text-2xl font-black text-amber-400 tabular-nums">{data.globalSummary.renamedServers}</span>
+            <p className="text-sm font-semibold text-amber-300">servidor(es) RENOMBRADO(S) ({data.day.label}) — el backup existe bajo el nombre nuevo, no son backups faltantes</p>
+          </div>
+        )}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
           <MetricCard label="Total servidores" value={data.globalSummary.expectedServers} icon={<Server size={16} />} color="#8b5cf6" />
           <MetricCard label="Con logs" value={data.globalSummary.coveredServers} icon={<CheckCircle2 size={16} />} color="#10b981" />
@@ -76,9 +82,9 @@ export default function LogsReport({ data, activeTab, onTab, detalleAbierto, onT
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
                     { label: "Total servidores", value: currentReport.accounts.reduce((a, c) => a + c.serversTracked, 0), color: activeTab === "aws" ? "#f59e0b" : "#ef4444" },
-                    { label: "Con logs", value: currentReport.accounts.reduce((a, c) => a + c.serversOk, 0), color: "#10b981" },
+                    { label: "Con logs", value: currentReport.accounts.reduce((a, c) => a + c.serversOk + c.serversRenamed, 0), color: "#10b981" },
                     { label: "Sin backup", value: currentReport.accounts.reduce((a, c) => a + c.serversMissing, 0), color: "#ef4444" },
-                    { label: "Cobertura", value: `${(() => { const total = currentReport.accounts.reduce((a, c) => a + c.serversTracked, 0); const ok = currentReport.accounts.reduce((a, c) => a + c.serversOk, 0); return total ? Math.round((ok / total) * 100) : 0; })()}%`, color: "#10b981" },
+                    { label: "Cobertura", value: `${(() => { const total = currentReport.accounts.reduce((a, c) => a + c.serversTracked, 0); const covered = currentReport.accounts.reduce((a, c) => a + c.serversOk + c.serversRenamed, 0); return total ? Math.round((covered / total) * 100) : 0; })()}%`, color: "#10b981" },
                   ].map((m) => (
                     <div key={m.label} className="rounded-xl border border-[var(--border)] bg-[var(--bg-hover)]/30 p-3">
                       <p className="text-[10px] tracking-widest uppercase font-semibold text-[var(--text-secondary)]">{m.label}</p>
@@ -110,6 +116,7 @@ export default function LogsReport({ data, activeTab, onTab, detalleAbierto, onT
                             <td className="px-3 py-3 text-sm text-center">{a.serversTracked}</td>
                             <td className="px-3 py-3 text-center">
                               <span className="text-sm font-semibold text-emerald-400">{a.serversOk}</span>
+                              {a.serversRenamed > 0 && <span className="ml-1 text-xs font-bold text-amber-400">+{a.serversRenamed}↻</span>}
                             </td>
                             <td className="px-3 py-3 text-center">
                               <span className={`text-sm font-bold ${a.serversMissing > 0 ? "text-red-400" : "text-[var(--text-secondary)]"}`}>{a.serversMissing}</span>
@@ -133,11 +140,16 @@ export default function LogsReport({ data, activeTab, onTab, detalleAbierto, onT
                       open={abierta}
                       onToggle={() => onToggleCuenta(a.accountId)}
                       title={<span className="truncate">{a.accountName} <span className="text-xs font-normal text-[var(--text-secondary)]">({a.region})</span></span>}
-                      hint={`${a.serversTracked} servidores · ${a.serversMissing} sin backup · ${a.coveragePct}% cobertura`}
+                      hint={`${a.serversTracked} servidores · ${a.serversMissing} sin backup${a.serversRenamed > 0 ? ` · ${a.serversRenamed} renombrados` : ""} · ${a.coveragePct}% cobertura`}
                     >
                       {a.serversMissing > 0 && (
                         <p className="m-3 mb-0 text-xs font-semibold text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
                           ⚠ {a.serversMissing} servidor(es) SIN BACKUP de logs en esta cuenta
+                        </p>
+                      )}
+                      {a.serversRenamed > 0 && (
+                        <p className={`text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 ${a.serversMissing > 0 ? "mt-2" : "m-3 mb-0"}`}>
+                          ↻ {a.serversRenamed} servidor(es) RENOMBRADO(S) en esta cuenta — el backup existe bajo el nombre nuevo
                         </p>
                       )}
                       <div className="overflow-x-auto">
@@ -153,17 +165,20 @@ export default function LogsReport({ data, activeTab, onTab, detalleAbierto, onT
                             {(a.dates[0]?.servers || []).map((s) => {
                               const missing = s.coverage === "MISSING";
                               const failed = s.coverage === "FAILED";
+                              const renamed = s.coverage === "RENAMED";
                               return (
-                                <tr key={s.serverName} className={`border-b border-[var(--border)]/50 hover:bg-[var(--bg-hover)]/30 transition ${missing ? "bg-red-500/[0.07]" : failed ? "bg-red-500/[0.03]" : ""}`}>
+                                <tr key={s.serverName} className={`border-b border-[var(--border)]/50 hover:bg-[var(--bg-hover)]/30 transition ${missing ? "bg-red-500/[0.07]" : failed ? "bg-red-500/[0.03]" : renamed ? "bg-amber-500/[0.04]" : ""}`}>
                                   <td className="px-3 py-2.5 text-xs font-medium whitespace-nowrap">
                                     {missing && <span className="mr-2 px-2 py-0.5 rounded-full text-[10px] border font-bold bg-red-500/15 text-red-300 border-red-500/30">SIN BACKUP</span>}
+                                    {renamed && <span className="mr-2 px-2 py-0.5 rounded-full text-[10px] border font-bold bg-amber-500/15 text-amber-300 border-amber-500/30">RENOMBRADO</span>}
                                     {s.serverName}
+                                    {renamed && s.renamedTo && <span className="ml-2 text-[var(--text-secondary)] font-normal">→ {s.renamedTo}</span>}
                                   </td>
                                   <td className="px-3 py-2.5 text-[11px] text-[var(--text-secondary)] whitespace-nowrap">{s.bucketName || "—"}</td>
                                   <td className="px-3 py-2.5 text-[11px] text-[var(--text-secondary)] whitespace-nowrap">{s.region || "—"}</td>
                                   <td className="px-3 py-2.5">
-                                    <span className={`px-2 py-0.5 rounded-full text-[10px] border font-medium whitespace-nowrap ${missing || failed ? "bg-red-500/10 text-red-400 border-red-500/20" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"}`}>
-                                      {missing ? "SIN BACKUP" : s.status}
+                                    <span className={`px-2 py-0.5 rounded-full text-[10px] border font-medium whitespace-nowrap ${missing || failed ? "bg-red-500/10 text-red-400 border-red-500/20" : renamed ? "bg-amber-500/10 text-amber-300 border-amber-500/20" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"}`}>
+                                      {missing ? "SIN BACKUP" : renamed ? "RENOMBRADO" : s.status}
                                     </span>
                                   </td>
                                   <td className="px-3 py-2.5 text-xs whitespace-nowrap tabular-nums">{formatBytes(s.sizeBytes)}</td>

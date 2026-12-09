@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { recordApiAudit } from "@/lib/audit/server";
 import { requireApiSession } from "@/lib/auth/server";
-import { listBitacora, getBitacoraFilterOptions, populateBitacora, getBitacoraTypeStats } from "@/lib/backups/bitacora";
+import { listBitacora, getBitacoraFilterOptions, populateBitacora, getBitacoraTypeStats, getBitacoraForExport } from "@/lib/backups/bitacora";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +28,10 @@ export async function GET(request: NextRequest) {
     const page = Number(params.get("page") || 1);
     const pageSize = Number(params.get("pageSize") || 50);
     const needFilters = params.get("needFilters") === "1";
+    // export=1 → sin paginación: devuelve TODAS las filas que calzan con los
+    // filtros (export Excel/PDF y envío por correo). listBitacora limita
+    // pageSize a 200, lo que truncaba el export a las primeras filas (solo AWS).
+    const isExport = params.get("export") === "1";
 
     const filters = {
       provider: params.get("provider") || undefined,
@@ -47,7 +51,9 @@ export async function GET(request: NextRequest) {
 
     // Only fetch filter options on first load (needFilters=1) or every 5 min via cache
     const [recordsResult, typeStats, filterOptions] = await Promise.all([
-      listBitacora(filters),
+      isExport
+        ? getBitacoraForExport(filters).then((records) => ({ records, total: records.length }))
+        : listBitacora(filters),
       getBitacoraTypeStats(filters),
       needFilters ? getCachedFilterOptions() : Promise.resolve(null),
     ]);
@@ -86,7 +92,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await populateBitacora();
-    const total = result.serverRows + result.rdsRows + result.logRows + result.gapRows;
+    const total = result.serverRows + result.rdsRows + result.logRows + result.networkingRows + result.gapRows;
     // Invalidate filter cache after populate
     filterCache = null;
 
